@@ -1,0 +1,27 @@
+{
+  "gate": "D1",
+  "description": "Xác định cấu trúc M1-dev trên lịch probe thật của ds007216 (Rothenberg) + CRB dự đoán",
+  "passed": true,
+  "time_utc": "2026-11-30T02:08:01+00:00",
+  "details": {
+    "rank_10": 10,
+    "rank_11_with_rho": 11,
+    "min_rel_eigenvalue_10": 0.1155202231654895,
+    "min_rel_eigenvalue_11": 0.11582029615101361,
+    "crb_pooled": {
+      "k_inh": 0.09953086186943637,
+      "k_int": 0.12618298918429077,
+      "k_d": 0.1289406439097536,
+      "sigma_A": 0.04063104216072164,
+      "sigma_Phi": 0.04764963707865311,
+      "alpha": 0.022531917961490688,
+      "beta": 0.04514916158043544,
+      "r_A": 0.015229242875826688,
+      "r_Phi": 0.012992618475604876,
+      "r_Q": 0.03110207468219762
+    },
+    "n_sessions": 47,
+    "n_probes": 816,
+    "predictions_locked": false
+  }
+}

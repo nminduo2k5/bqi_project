@@ -1,0 +1,27 @@
+{
+  "gate": "D2",
+  "description": "Xác định thực hành trên ds007216: RMSE bootstrap / SE trong [0.5, 2]",
+  "passed": false,
+  "time_utc": "2026-12-12T05:29:15+00:00",
+  "details": {
+    "ratio_rmse_over_se": {
+      "k_inh": 0.7594130975034357,
+      "k_int": 155.04234649251973,
+      "k_d": 1.8908356634173853,
+      "sigma_A": 0.7610735914006317,
+      "sigma_Phi": 2.178934337687307,
+      "alpha": 4.270070319297069,
+      "beta": 1.2962771152458268,
+      "r_A": 0.8789334483690557,
+      "r_Phi": 11.796681980043818,
+      "r_Q": 5.281508347236405
+    },
+    "inside": {
+      "k_inh": true,
+      "k_d": true,
+      "alpha": false,
+      "beta": true
+    },
+    "profiles_unimodal": false
+  }
+}

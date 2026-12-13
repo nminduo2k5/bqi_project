@@ -11,6 +11,8 @@ uses it instead; both report  log10 P(f) = offset - exponent * log10 f.
 from __future__ import annotations
 
 import numpy as np
+
+_trapz = getattr(np, "trapezoid", None) or np.trapz  # numpy 2 renamed trapz
 from scipy.signal import welch
 
 BANDS = {"delta": (1.0, 4.0), "theta": (4.0, 8.0), "alpha": (8.0, 13.0), "beta": (13.0, 30.0),
@@ -67,9 +69,9 @@ def relative_band_power(freqs: np.ndarray, P: np.ndarray, bands: dict = BANDS,
     """Band power / total power in [fmin, fmax], averaged over channels."""
     P = np.atleast_2d(P)
     tot_sel = (freqs >= fmin) & (freqs <= fmax)
-    total = np.trapezoid(P[:, tot_sel], freqs[tot_sel], axis=1)
+    total = _trapz(P[:, tot_sel], freqs[tot_sel], axis=1)
     out = {}
     for name, (lo, hi) in bands.items():
         sel = (freqs >= lo) & (freqs < hi)
-        out[name] = float(np.mean(np.trapezoid(P[:, sel], freqs[sel], axis=1) / total))
+        out[name] = float(np.mean(_trapz(P[:, sel], freqs[sel], axis=1) / total))
     return out

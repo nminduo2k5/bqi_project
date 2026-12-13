@@ -17,6 +17,7 @@ q1, q2, q3 and the meta fields.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -75,7 +76,8 @@ def design_crb(output_dir: str | None = None, verbose: bool = True, max_sessions
         trip = trip[:max_sessions]
     designs = [d for _, d, _ in trip]
     infos = [i for _, _, i in trip]
-    groups = {g: [d for (s, d, _) in trip if s["group"] == g] for g in ("expert", "novice")}
+    labels = sorted({s["group"] for (s, _, _) in trip})       # ("expert", "novice") for ds001787 / OSF
+    groups = {g: [d for (s, d, _) in trip if s["group"] == g] for g in labels}
     names10 = list(DeviationDMN.FREE)
     names11 = list(DeviationDMN.FREE_RHO)
     m0 = nominal_model(0.0)
@@ -97,10 +99,10 @@ def design_crb(output_dir: str | None = None, verbose: bool = True, max_sessions
             Ig = fisher_sum(m0, ds_g, names10)
             out["crb"][g] = {k: v["rel_se"] for k, v in crb(Ig, names10, m0).items()}
             out["crb"][g]["_n_sessions"] = len(ds_g)
-    if "expert" in out["crb"] and "novice" in out["crb"]:
-        se_e, se_n = out["crb"]["expert"]["k_inh"], out["crb"]["novice"]["k_inh"]
+    if len(labels) == 2:
+        se_e, se_n = out["crb"][labels[0]]["k_inh"], out["crb"][labels[1]]["k_inh"]
         se_diff = float(np.hypot(se_e, se_n))
-        out["group_difference_log_k_inh"] = {"se_diff": se_diff, "mde_80pct_alpha05": 2.80 * se_diff,
+        out["group_difference_log_k_inh"] = {"groups": labels, "se_diff": se_diff, "mde_80pct_alpha05": 2.80 * se_diff,
                                              "mde_factor": float(np.exp(2.80 * se_diff))}
     out["nominal"] = RD.nominal()
     out["sessions"] = infos
@@ -120,13 +122,13 @@ def design_crb(output_dir: str | None = None, verbose: bool = True, max_sessions
         print(f"  rank {spec10['rank']}/{len(names10)} (min rel eig {spec10['min_rel_eigenvalue']:.1e}); "
               f"with rho_obs {spec11['rank']}/{len(names11)}")
         print("  predicted relative CRB (pooled): " + ", ".join(f"{k} {v:.3f}" for k, v in p.items()))
-        for g in ("expert", "novice"):
+        for g in labels:
             if g in out["crb"]:
                 print(f"  {g:7s}: k_inh {out['crb'][g]['k_inh']:.3f}  k_d {out['crb'][g]['k_d']:.3f}  "
                       f"alpha {out['crb'][g]['alpha']:.3f}  beta {out['crb'][g]['beta']:.3f}")
         if "group_difference_log_k_inh" in out:
             gd = out["group_difference_log_k_inh"]
-            print(f"  MDE for log k_inh expert-novice (80% power): {gd['mde_80pct_alpha05']:.2f} log units "
+            print(f"  MDE for log k_inh {labels[0]}-{labels[1]} (80% power): {gd['mde_80pct_alpha05']:.2f} log units "
                   f"(factor {gd['mde_factor']:.2f})")
         print(f"{gate[1]} {'PASS' if passed else 'FAIL'}")
     return out
@@ -384,17 +386,21 @@ def crb_on_sessions(model: DeviationDMN, sessions: list[dict], names=None) -> di
 
 
 def posterior_predictive_ratings(model: DeviationDMN, sessions: list[dict], n_rep: int = 200,
-                                 seed: int = CFG.SEED, rating_range: int = 3) -> dict:
+                                 seed: int = CFG.SEED, rating_range=3,
+                                 groups: tuple = ("expert", "novice")) -> dict:
     """Posterior predictive check of the ordinal ratings (predictions_realdata.md
     Sec 3 item 8; Q1_pipeline.md Sec 7): ratings simulated from theta_hat on the
     real designs, the session mean of the observed ratings added back, rounded
     and clipped to -rating_range..rating_range (3 for ds001787, 7 for OSF 3uszv),
     compared with the data on (i) the distribution of the levels, (ii) the
     median lag-1 autocorrelation between consecutive probes, (iii) the
-    expert - novice difference in within-session SD."""
-    levels = np.arange(-rating_range, rating_range + 1)
+    expert - novice difference in within-session SD.
+    `rating_range` may be a (low, high) pair for a scale that is not symmetric
+    (1..9 on ds007216); `groups` names the two groups of the SD difference."""
+    lo_r, hi_r = (-rating_range, rating_range) if np.isscalar(rating_range) else rating_range
+    levels = np.arange(lo_r, hi_r + 1)
     designs = [design_of(s) for s in sessions]
-    groups = [s.get("group") for s in sessions]
+    group_of = [s.get("group") for s in sessions]
     offsets = [float(s.get("rating_offset", 0.0)) for s in sessions]
 
     def stats(rs):
@@ -404,8 +410,8 @@ def posterior_predictive_ratings(model: DeviationDMN, sessions: list[dict], n_re
         for r in rs:
             if len(r) > 3 and np.std(r[:-1]) > 0 and np.std(r[1:]) > 0:
                 ac.append(np.corrcoef(r[:-1], r[1:])[0, 1])
-        sd = {g: [np.std(r) for r, gg in zip(rs, groups) if gg == g] for g in ("expert", "novice")}
-        d_sd = float(np.mean(sd["expert"]) - np.mean(sd["novice"])) if sd["expert"] and sd["novice"] else float("nan")
+        sd = {g: [np.std(r) for r, gg in zip(rs, group_of) if gg == g] for g in groups}
+        d_sd = float(np.mean(sd[groups[0]]) - np.mean(sd[groups[1]])) if sd[groups[0]] and sd[groups[1]] else float("nan")
         return prop, float(np.median(ac)) if ac else float("nan"), d_sd
 
     obs = [np.rint(np.asarray(s["rating"], float) + o).astype(int) for s, o in zip(sessions, offsets)]
@@ -413,7 +419,7 @@ def posterior_predictive_ratings(model: DeviationDMN, sessions: list[dict], n_re
     P, AC, DSD = [], [], []
     for b in range(n_rep):
         sims = simulate_sessions(model, designs, seed + 7919 * b)
-        rs = [np.clip(np.rint(np.asarray(x["rating"]) + o), -rating_range, rating_range).astype(int)
+        rs = [np.clip(np.rint(np.asarray(x["rating"]) + o), lo_r, hi_r).astype(int)
               for x, o in zip(sims, offsets)]
         p, a, d = stats(rs)
         P.append(p); AC.append(a); DSD.append(d)
@@ -422,7 +428,7 @@ def posterior_predictive_ratings(model: DeviationDMN, sessions: list[dict], n_re
     def band(v):
         return [float(np.nanpercentile(v, 2.5)), float(np.nanpercentile(v, 97.5))]
 
-    return {"n_rep": n_rep, "levels": levels.tolist(),
+    return {"n_rep": n_rep, "levels": levels.tolist(), "groups": list(groups),
             "level_prop": {"observed": p_obs.tolist(), "sim_mean": P.mean(axis=0).tolist(),
                            "sim_lo": np.percentile(P, 2.5, axis=0).tolist(),
                            "sim_hi": np.percentile(P, 97.5, axis=0).tolist()},
@@ -675,14 +681,14 @@ def fit_group_k_inh(sessions: list[dict], pooled: DeviationDMN, group_k: dict, l
     ns = len(shared)
 
     def unpack(theta):
-        sh = {k: float(np.exp(v)) if k in pos else float(v) for k, v in zip(shared, theta[:ns])}
-        return sh, {g: float(np.exp(v)) for g, v in zip(groups, theta[ns:])}
+        sh = {k: math.exp(float(v)) if k in pos else float(v) for k, v in zip(shared, theta[:ns])}
+        return sh, {g: math.exp(float(v)) for g, v in zip(groups, theta[ns:])}
 
     def nll(theta):
-        sh, ks = unpack(theta)
         try:
+            sh, ks = unpack(theta)
             ll = sum(kalman_loglik_irregular(pooled.with_params(**sh, k_inh=ks[g]), by_g[g]) for g in groups)
-        except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+        except (np.linalg.LinAlgError, ValueError, FloatingPointError, OverflowError):
             return 1e12
         return -ll if np.isfinite(ll) else 1e12
 
@@ -835,15 +841,41 @@ def stop_checks(sessions: list[dict], n_total: int, verbose: bool = True) -> dic
 # =============================================================================
 # Entry points
 # =============================================================================
+REFINE_TOL = 0.5  # log-lik units; a profile point above the MLE by more means the optimizer stopped early
+
+
+def _profiles(sessions, r, n_prof, tag, verbose, ckpt):
+    """Profiles of RD.profile_params around the fit `r`; each entry keeps the
+    per-point fits under "_fits" (removed before saving)."""
+    m = r["model"]
+    prof = {}
+    for i, p in enumerate(RD.profile_params):
+        if verbose:
+            print(f"  [2/4] profile {p}{tag} ({i + 1}/{len(RD.profile_params)})", flush=True)
+        v0 = getattr(m, p)
+        grid = (v0 * np.exp(np.linspace(-CFG.PROFILE_LOG_HALF_RANGE, CFG.PROFILE_LOG_HALF_RANGE, n_prof))
+                if p in m.POSITIVE else v0 + np.linspace(-0.8, 0.8, n_prof) * abs(v0))
+        fits = profile_likelihood(sessions, RD.epoch_s / 60.0, r, p, grid, n_starts=1,
+                                  label=f"profile {p}{tag}", ckpt=ckpt, return_fits=True)
+        ll = np.array([f["loglik"] for f in fits])
+        prof[p] = {"grid": grid.tolist(), "loglik": ll.tolist(), "unimodal": profile_unimodal(ll), "_fits": fits}
+    return prof, []
+
+
 def run_fit(seed: int = CFG.SEED, fast: bool = False, n_starts: int | None = None, output_dir: str | None = None,
             feature_dir: str = FEATURES, sessions: list[dict] | None = None, verbose: bool = True,
-            force: bool = False, gate: str = "E1", artifact_rule: str = "locked", mde_log: float = EH5_MDE_LOG) -> dict:
-    """`gate`, `artifact_rule`, `mde_log`: "E1", "locked", 0.51 for ds001787;
+            force: bool = False, gate: str = "E1", artifact_rule: str = "locked", mde_log: float = EH5_MDE_LOG,
+            load_kw: dict | None = None, refine_rounds: int = 0) -> dict:
+    """`refine_rounds` (0 = old behaviour): when a profile point beats the
+    pooled MLE by more than REFINE_TOL, refit all parameters from the best such
+    point and redo the profiles, at most this many times (deviation from the
+    ds007216 preregistration, logged in fit_results.json["refine"]).
+    `gate`, `artifact_rule`, `mde_log`: "E1", "locked", 0.51 for ds001787;
     "F1", the primary rule and the MDE of its own F1 for the second dataset."""
-    gates.require(gate)
+    gates.require(gate, force=force)
     n_starts = n_starts or (2 if fast else RD.n_starts)
     if sessions is None:
-        sessions, load_info = load_feature_sessions(feature_dir, artifact_rule=artifact_rule)
+        sessions, load_info = load_feature_sessions(feature_dir, artifact_rule=artifact_rule, **(load_kw or {}))
         n_total = load_info["n_loaded"] + len(load_info["dropped"])
     else:
         load_info = {"n_loaded": len(sessions), "synthetic": True}
@@ -863,6 +895,29 @@ def run_fit(seed: int = CFG.SEED, fast: bool = False, n_starts: int | None = Non
         print(f"  [1/4] fit gop ({n_starts} diem khoi dau); sau do [2/4] profile {len(RD.profile_params)} tham so "
               f"x {n_prof} diem, [3/4] theo nhom, [4/4] theo nguoi", flush=True)
     r = fit_sessions(sessions, base=base, n_starts=n_starts, seed=seed, label="gop" if verbose else None, ckpt=ckpt)
+    prof, refine_log = _profiles(sessions, r, n_prof, "", verbose, ckpt)
+    for rnd in range(1, refine_rounds + 1):
+        best = max((f for fits in prof.values() for f in fits["_fits"]), key=lambda f: f["loglik"])
+        gain = best["loglik"] - r["loglik"]
+        refine_log.append({"round": rnd, "mle_loglik": r["loglik"], "best_profile_loglik": best["loglik"], "gain": gain})
+        if gain <= REFINE_TOL:
+            break
+        if verbose:
+            print(f"  refine {rnd}: profile beats MLE by {gain:.2f} -> refit from that point", flush=True)
+        prev = {k: getattr(r["model"], k) for k in base.FREE}
+        st = {k: getattr(best["model"], k) for k in base.FREE}
+        r2 = fit_sessions(sessions, base=base, n_starts=2, seed=seed, starts=[st, prev],
+                          label=f"refine{rnd}", ckpt=ckpt)
+        if r2["loglik"] > r["loglik"]:
+            r = r2
+        prof, _ = _profiles(sessions, r, n_prof, f" r{rnd}", verbose, ckpt)
+    else:
+        if refine_rounds:
+            best = max((f for fits in prof.values() for f in fits["_fits"]), key=lambda f: f["loglik"])
+            refine_log.append({"round": "final", "mle_loglik": r["loglik"], "best_profile_loglik": best["loglik"],
+                               "gain": best["loglik"] - r["loglik"]})
+    for v in prof.values():
+        v.pop("_fits")
     m = r["model"]
     se = se_at_mle(m, sessions)["crb"]
     out = {"load": load_info, "stop_checks": stops, "pooled": {"params": r["params"], "loglik": r["loglik"], "success": r["success"],
@@ -872,18 +927,9 @@ def run_fit(seed: int = CFG.SEED, fast: bool = False, n_starts: int | None = Non
         print("  theta_hat: " + ", ".join(f"{k} {v:.4g}" for k, v in r["params"].items()), flush=True)
         print("  rel SE   : " + ", ".join(f"{k} {se[k]['rel_se']:.3f}" for k in RD.key_params), flush=True)
         print(f"  1/k_inh = {1 / m.k_inh:.1f} min, 1/k_d = {1 / m.k_d:.1f} min", flush=True)
-    # profiles
-    prof = {}
-    for i, p in enumerate(RD.profile_params):
-        if verbose:
-            print(f"  [2/4] profile {p} ({i + 1}/{len(RD.profile_params)})", flush=True)
-        v0 = getattr(m, p)
-        grid = (v0 * np.exp(np.linspace(-CFG.PROFILE_LOG_HALF_RANGE, CFG.PROFILE_LOG_HALF_RANGE, n_prof))
-                if p in m.POSITIVE else v0 + np.linspace(-0.8, 0.8, n_prof) * abs(v0))
-        ll = profile_likelihood(sessions, RD.epoch_s / 60.0, r, p, grid, n_starts=1,
-                                label=f"profile {p}" if verbose else None, ckpt=ckpt)
-        prof[p] = {"grid": grid.tolist(), "loglik": ll.tolist(), "unimodal": profile_unimodal(ll)}
     out["profiles"] = prof
+    if refine_rounds:
+        out["refine"] = refine_log
     if verbose:
         print("  [3/4] fit theo nhom", flush=True)
     out["groups"] = group_fits(sessions, m, 1 if fast else 2, seed, verbose=verbose, ckpt=ckpt, mde_log=mde_log)
@@ -902,17 +948,18 @@ def run_fit(seed: int = CFG.SEED, fast: bool = False, n_starts: int | None = Non
 
 def run_groups(seed: int = CFG.SEED, fast: bool = False, output_dir: str | None = None, feature_dir: str = FEATURES,
                sessions: list[dict] | None = None, verbose: bool = True, gate: str = "E1",
-               artifact_rule: str = "locked", mde_log: float = EH5_MDE_LOG) -> dict:
+               artifact_rule: str = "locked", mde_log: float = EH5_MDE_LOG, load_kw: dict | None = None,
+               force: bool = False) -> dict:
     """Redo the group analysis (E-H5) on an existing fit_results.json and update
     it in place: the saved pooled and per-group fits are reused, only the
     group SEs, the CI and the 1-df likelihood-ratio fit are computed."""
-    gates.require(gate)
+    gates.require(gate, force=force)
     d = output_dir or RESULTS
     with open(os.path.join(d, "fit_results.json"), encoding="utf-8") as f:
         fitres = json.load(f)
     pooled = DeviationDMN(**fitres["pooled"]["params"])
     if sessions is None:
-        sessions, _ = load_feature_sessions(feature_dir, artifact_rule=artifact_rule)
+        sessions, _ = load_feature_sessions(feature_dir, artifact_rule=artifact_rule, **(load_kw or {}))
     ckpt = _checkpoint("groups", output_dir, sessions_key(sessions), fitres["pooled"]["params"], seed, fast,
                        verbose=verbose)
     if verbose:
@@ -930,14 +977,15 @@ def run_groups(seed: int = CFG.SEED, fast: bool = False, output_dir: str | None 
 
 def run_boot(seed: int = CFG.SEED, fast: bool = False, n_boot: int | None = None, output_dir: str | None = None,
              feature_dir: str = FEATURES, sessions: list[dict] | None = None, verbose: bool = True,
-             gate: str = "E1", gate_record: str = "E2", artifact_rule: str = "locked") -> dict:
-    gates.require(gate)
+             gate: str = "E1", gate_record: str = "E2", artifact_rule: str = "locked", load_kw: dict | None = None,
+             force: bool = False) -> dict:
+    gates.require(gate, force=force)
     d = output_dir or RESULTS
     with open(os.path.join(d, "fit_results.json"), encoding="utf-8") as f:
         fitres = json.load(f)
     model = DeviationDMN(**fitres["pooled"]["params"])
     if sessions is None:
-        sessions, _ = load_feature_sessions(feature_dir, artifact_rule=artifact_rule)
+        sessions, _ = load_feature_sessions(feature_dir, artifact_rule=artifact_rule, **(load_kw or {}))
     n_boot = n_boot or (RD.n_boot_fast if fast else RD.n_boot)
     # n_boot is not in the fingerprint: replicate b is the same whatever the total
     ckpt = _checkpoint("boot", output_dir, sessions_key(sessions), fitres["pooled"]["params"], seed, verbose=verbose)
@@ -956,15 +1004,16 @@ def run_boot(seed: int = CFG.SEED, fast: bool = False, n_boot: int | None = None
 
 def run_check(seed: int = CFG.SEED, fast: bool = False, output_dir: str | None = None, feature_dir: str = FEATURES,
               sessions: list[dict] | None = None, sensitivity_loaders: dict | None = None, verbose: bool = True,
-              gate: str = "E2", gate_record: str = "E3", artifact_rule: str = "locked") -> dict:
+              gate: str = "E2", gate_record: str = "E3", artifact_rule: str = "locked", load_kw: dict | None = None,
+              force: bool = False) -> dict:
     """Residuals, LOSO with null models and the five locked sensitivity variants."""
-    gates.require(gate)
+    gates.require(gate, force=force)
     d = output_dir or RESULTS
     with open(os.path.join(d, "fit_results.json"), encoding="utf-8") as f:
         fitres = json.load(f)
     model = DeviationDMN(**fitres["pooled"]["params"])
     if sessions is None:
-        sessions, _ = load_feature_sessions(feature_dir, artifact_rule=artifact_rule)
+        sessions, _ = load_feature_sessions(feature_dir, artifact_rule=artifact_rule, **(load_kw or {}))
     ckpt = _checkpoint("check", output_dir, sessions_key(sessions), fitres["pooled"]["params"], seed, fast, verbose=verbose)
     if verbose:
         print("  [1/3] phan du", flush=True)
@@ -1008,12 +1057,13 @@ def run_check(seed: int = CFG.SEED, fast: bool = False, output_dir: str | None =
     return out
 
 
-def default_sensitivity_loaders(feature_dir: str, artifact_rule: str = "locked") -> dict:
+def default_sensitivity_loaders(feature_dir: str, artifact_rule: str = "locked", load_kw: dict | None = None) -> dict:
     """The locked variants, each with the primary artifact rule, plus the other
     rule: post-registration for ds001787 (primary "locked", reported apart),
     a locked variant for the second dataset (primary "adaptive")."""
     alt = RD.feature_alternatives
-    load = lambda **kw: load_feature_sessions(feature_dir, artifact_rule=artifact_rule, **kw)[0]
+    lk = dict(load_kw or {})
+    load = lambda **kw: load_feature_sessions(feature_dir, artifact_rule=artifact_rule, **{**lk, **kw})[0]
     out = {
         "alt_yA_" + alt[0]: lambda: load(y_A=alt[0]),
         "alt_yA_" + alt[1]: lambda: load(y_A=alt[1]),
@@ -1024,9 +1074,9 @@ def default_sensitivity_loaders(feature_dir: str, artifact_rule: str = "locked")
     }
     if artifact_rule == "locked":
         # post-registration (Q1_pipeline.md v2.2): reported separately, not part of the 4/5 rule
-        out["postreg_adaptive_artifact_rule"] = lambda: load_feature_sessions(feature_dir, artifact_rule="adaptive")[0]
+        out["postreg_adaptive_artifact_rule"] = lambda: load_feature_sessions(feature_dir, artifact_rule="adaptive", **lk)[0]
     else:
-        out["alt_artifact_rule_locked"] = lambda: load_feature_sessions(feature_dir, artifact_rule="locked")[0]
+        out["alt_artifact_rule_locked"] = lambda: load_feature_sessions(feature_dir, artifact_rule="locked", **lk)[0]
     return out
 
 

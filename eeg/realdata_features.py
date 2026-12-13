@@ -32,6 +32,8 @@ import warnings
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+
+_trapz = getattr(np, "trapezoid", None) or np.trapz  # numpy 2 renamed trapz
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -91,6 +93,7 @@ def _ica_reject(raw, ica, log: dict) -> list[int]:
         log["ica_method"] = "iclabel"
         return bad
     except Exception as e:  # not installed or failed
+        import traceback; traceback.print_exc()
         log["ica_method"] = f"heuristic ({type(e).__name__})"
     src = ica.get_sources(raw).get_data()
     fp = raw.get_data(picks=[c for c in ("Fp1", "Fp2") if c in raw.ch_names])
@@ -99,20 +102,21 @@ def _ica_reject(raw, ica, log: dict) -> list[int]:
     for i, s in enumerate(src):
         r = max(abs(np.corrcoef(s, f)[0, 1]) for f in fp) if len(fp) else 0.0
         f, P = psd(s[None, :], sf, nperseg_s=2.0)
-        hi = float(np.trapezoid(P[0, f >= 20], f[f >= 20]) / max(np.trapezoid(P[0, f >= 1], f[f >= 1]), 1e-30))
+        hi = float(_trapz(P[0, f >= 20], f[f >= 20]) / max(_trapz(P[0, f >= 1], f[f >= 1]), 1e-30))
         if r > 0.8 or hi > 0.6:
             bad.append(i)
     return bad
 
 
-def preprocess_raw(raw, log: dict, do_ica: bool = True):
+def preprocess_raw(raw, log: dict, do_ica: bool = True, notch_hz: float | None = None):
+    """`notch_hz`: mains frequency (default RD.notch_hz = 50 Hz; 60 Hz for the US datasets)."""
     import mne
 
     def _clean(r, h_freq, bads=None):
         """Band-pass + notch + bad-channel interpolation + average reference."""
         r = r.copy()
         r.filter(RD.l_freq, h_freq, fir_design="firwin", verbose="error")
-        r.notch_filter(RD.notch_hz, verbose="error")
+        r.notch_filter(notch_hz or RD.notch_hz, verbose="error")
         if bads is None:
             bads = mark_bad_channels(r, 4.0)
         if bads:
@@ -208,7 +212,7 @@ def epoch_grid(raw, duration_s: float, probes: pd.DataFrame, common_idx: list | 
 
 def _log_band(f, P, lo, hi) -> float:
     sel = (f >= lo) & (f < hi)
-    return float(np.log(np.mean(np.trapezoid(P[:, sel], f[sel], axis=1)) + 1e-30))
+    return float(np.log(np.mean(_trapz(P[:, sel], f[sel], axis=1)) + 1e-30))
 
 
 def epoch_features(X: np.ndarray, ch_names: list, sfreq: float, common_idx: list, seed: int) -> dict:

@@ -193,19 +193,9 @@ class StateSpaceDMN:
 
     def discretize(self, dt: float):
         """Exact discretisation: x_{k+1} = F x_k + c + w, w ~ N(0, Q)
-        (Van Loan's method for Q)."""
-        M, u = self.drift()
-        n = 2
-        F = expm(M * dt)
-        c = np.linalg.solve(M, (F - np.eye(n)) @ u)
-        GG = np.diag([self.sigma_A ** 2, self.sigma_Phi ** 2])
-        V = np.zeros((2 * n, 2 * n))
-        V[:n, :n] = -M
-        V[:n, n:] = GG
-        V[n:, n:] = M.T
-        E = expm(V * dt)
-        Q = E[n:, n:].T @ E[:n, n:]
-        return F, c, 0.5 * (Q + Q.T)
+        (Van Loan's method for Q, or stationary Lyapunov identity at large dt)."""
+        F, c, Q = self.discretize_many([dt])
+        return F[0], c[0], Q[0]
 
     def discretize_many(self, dts):
         """`discretize` for many step lengths in one stacked call (the Kalman
@@ -216,13 +206,27 @@ class StateSpaceDMN:
         n = 2
         F = expm(M[None] * dts[:, None, None])
         c = np.linalg.solve(M, ((F - np.eye(n)) @ u).T).T
-        GG = np.diag([self.sigma_A ** 2, self.sigma_Phi ** 2])
-        V = np.zeros((2 * n, 2 * n))
-        V[:n, :n] = -M
-        V[:n, n:] = GG
-        V[n:, n:] = M.T
-        E = expm(V[None] * dts[:, None, None])
-        Q = np.swapaxes(E[:, n:, n:], 1, 2) @ E[:, :n, n:]
+        # Van Loan expm(V * dt) overflows when max_rate * dt > ~350 because -M has positive
+        # eigenvalues; for large dt on a stable system, Q = P_inf - F P_inf F^T avoids exp(+k*dt).
+        if self.k_inh > 0 and self.k_d > 0:
+            rate_hi = max(self.k_inh, self.k_d)
+            rate_lo = min(self.k_inh, self.k_d)
+            large = (dts * rate_hi > 300.0) | ((dts * rate_hi > 50.0) & (dts * rate_lo > 0.5))
+        else:
+            large = np.zeros(len(dts), dtype=bool)
+        Q = np.empty((len(dts), n, n), dtype=float)
+        if np.any(~large):
+            GG = np.diag([self.sigma_A ** 2, self.sigma_Phi ** 2])
+            V = np.zeros((2 * n, 2 * n))
+            V[:n, :n] = -M
+            V[:n, n:] = GG
+            V[n:, n:] = M.T
+            E = expm(V[None] * dts[~large, None, None])
+            Q[~large] = np.swapaxes(E[:, n:, n:], 1, 2) @ E[:, :n, n:]
+        if np.any(large):
+            P_inf = self.stationary_cov()
+            Fl = F[large]
+            Q[large] = P_inf[None] - Fl @ P_inf @ np.swapaxes(Fl, 1, 2)
         return F, c, 0.5 * (Q + np.swapaxes(Q, 1, 2))
 
     def stationary_cov(self) -> np.ndarray:

@@ -4,7 +4,8 @@ Figures, tables and numbers for the real-data section of the model paper
 
     python main.py realdata paper           # after fit, groups, boot and check
     python main.py osf3uszv paper           # the same for the second dataset -> outputs/paper/osf3uszv
-    python experiments/run_realdata.py [--dataset ds001787|osf3uszv] [--out DIR] [--n-ppc 200]
+    python main.py ds007216 paper           # third dataset -> outputs/paper/ds007216
+    python experiments/run_realdata.py [--dataset ds001787|osf3uszv|ds007216] [--out DIR] [--n-ppc 200]
 
 Inputs: outputs/results/realdata/{fit,boot,check}_results.json, e1_design_crb.json,
 the feature files and outputs/gates/E*.json. Nothing is refitted. The script adds
@@ -64,6 +65,23 @@ def _osf_dataset() -> dict:
             "tag": "osf3uszv", "fig_session": "fig11_osf_session", "fig_profiles": "fig12_osf_profiles",
             "tab_errors": "table12_errors_osf", "tab_loso": "table13_loso_osf",
             "tab_sens": "tableJ1_sensitivity_osf", "tab_ppc": "tableJ2_ppc_levels_osf"}
+
+
+def _ds007216_dataset() -> dict:
+    from model import ds007216_pipeline as KP
+    C = CFG.DS007216
+    return {"results": KP.RESULTS, "features": KP.FEATURES, "gates": ("D0", "D1", "D2", "D3"),
+            "predictions": gates.PREDICTIONS_DS007216, "lock": gates.LOCK_DS007216,
+            "manifest": os.path.join(ROOT, C.data_dir, "manifest.csv"), "manifest_time": "fetched_utc",
+            "manifest_eeg": r"\.fdt$",                    # the EEG samples; headers and events were read before the lock
+            "rating_range": (1, 9), "groups": ("ses-001", "ses-002"), "load_kw": KP.LOAD_KW,
+            "artifact_rule": C.artifact_rule, "out": os.path.join(ROOT, "outputs", "paper", "ds007216"),
+            "loaders": KP.sensitivity_loaders, "sim_refit": True, "split_runs": True,
+            "tag": "ds007216", "fig_session": "fig13_ds007216_session", "fig_profiles": "fig14_ds007216_profiles",
+            "tab_errors": "table14_errors_ds007216", "tab_loso": "table15_loso_ds007216",
+            "tab_sens": "tableK1_sensitivity_ds007216", "tab_ppc": "tableK2_ppc_levels_ds007216"}
+
+
 TEX = {"k_inh": r"$k_{\mathrm{inh}}$", "k_int": r"$\kappa$", "k_d": r"$k_d$", "alpha": r"$\alpha$",
        "beta": r"$\beta$", "sigma_A": r"$\sigma_A$", "sigma_Phi": r"$\sigma_\Phi$", "r_A": r"$r_A$",
        "r_Phi": r"$r_\Phi$", "r_Q": r"$r_Q$"}
@@ -128,8 +146,9 @@ def summarise(fr, br, cr, e1, sessions, info, model, n_ppc: int, seed: int, verb
     S: dict = {"dataset": ds["tag"]}
     pooled = fr["pooled"]
     # ---- data, stop criteria, gates, lock -------------------------------------
-    kept = {g: sum(s["group"] == g for s in sessions) for g in ("expert", "novice")}
-    dropped = {g: sum(d["group"] == g for d in info["dropped"]) for g in ("expert", "novice")}
+    glab = tuple(ds.get("groups", ("expert", "novice")))
+    kept = {g: sum(s["group"] == g for s in sessions) for g in glab}
+    dropped = {g: sum(d["group"] == g for d in info["dropped"]) for g in glab}
     S["data"] = {"n_sessions_total": e1["n_sessions"], "n_probes_total": e1["n_probes"],
                  "subject_minutes": e1["subject_minutes"], "kept": kept, "dropped": dropped,
                  "n_kept": len(sessions), "n_rated_probes_kept": int(sum(np.isfinite(s["rating"]).sum() for s in sessions)),
@@ -149,7 +168,10 @@ def summarise(fr, br, cr, e1, sessions, info, model, n_ppc: int, seed: int, verb
             S["gates"][g] = {"passed": j.get("passed"), "time_utc": j.get("time_utc")}
     lock = gates.read_lock(ds["lock"])
     man = pd.read_csv(ds["manifest"])
-    S["lock"] = {"locked_utc": lock["locked_utc"], "first_bdf_download_utc": str(man["downloaded_utc"].min()),
+    if ds.get("manifest_eeg"):
+        man = man[man.iloc[:, 0].astype(str).str.contains(ds["manifest_eeg"], regex=True)]
+    S["lock"] = {"locked_utc": lock["locked_utc"],
+                 "first_bdf_download_utc": str(man[ds.get("manifest_time", "downloaded_utc")].min()),
                  "sha256_matches": lock["sha256"] == gates._sha256(ds["predictions"])}
     # ---- pooled fit -------------------------------------------------------------
     S["theta_hat"] = pooled["params"]
@@ -188,8 +210,20 @@ def summarise(fr, br, cr, e1, sessions, info, model, n_ppc: int, seed: int, verb
         print("  control: observed vs expected information on data simulated from theta_hat...", flush=True)
     sims = R.simulate_sessions(model, [R.design_of(s) for s in sessions], seed + 12345)
     obs_sim = R.observed_information_se(model, sims)
+    se_sim = {k: rows[k]["se_fisher"] for k in model.FREE}
+    S["observed_vs_expected_control"] = {"evaluated_at": "theta_hat", "positive_definite": obs_sim["positive_definite"]}
+    if ds.get("sim_refit") and not obs_sim["positive_definite"]:
+        # weakly identified block: the Hessian of one simulated data set at theta_hat need not be
+        # positive definite; evaluate both informations at the simulation's own MLE instead
+        m_sim = R.fit_sessions(sims, base=model, n_starts=1, seed=seed,
+                               starts=[{k: getattr(model, k) for k in model.FREE}])["model"]
+        obs_sim = R.observed_information_se(m_sim, sims)
+        se_sim = {k: v["rel_se"] for k, v in R.se_at_mle(m_sim, sims)["crb"].items()}
+        S["observed_vs_expected_control"] = {"evaluated_at": "MLE of the simulated data",
+                                             "positive_definite_at_theta_hat": False,
+                                             "positive_definite": obs_sim["positive_definite"]}
     S["observed_vs_expected"] = {k: {"real": rows[k]["se_observed"] / rows[k]["se_fisher"],
-                                     "simulated": obs_sim["params"][k]["rel_se"] / rows[k]["se_fisher"]}
+                                     "simulated": obs_sim["params"][k]["rel_se"] / se_sim[k]}
                                  for k in model.FREE}
     # ---- hypotheses ------------------------------------------------------------
     a, sa = pooled["params"]["alpha"], pooled["se"]["alpha"]
@@ -243,7 +277,14 @@ def summarise(fr, br, cr, e1, sessions, info, model, n_ppc: int, seed: int, verb
                       "threshold": thr}
     if verbose:
         print(f"  posterior predictive check of the ratings ({n_ppc} replicates)...", flush=True)
-    S["ppc"] = R.posterior_predictive_ratings(model, sessions, n_rep=n_ppc, seed=seed, rating_range=ds["rating_range"])
+    S["ppc"] = R.posterior_predictive_ratings(model, sessions, n_rep=n_ppc, seed=seed, rating_range=ds["rating_range"],
+                                              groups=glab)
+    # pooled within-session SD of the ratings (already session-centred), as in experiments/compare_realdata.rating_sd
+    r_all = np.concatenate([np.asarray(s["rating"], float) for s in sessions])
+    S["rating_sd_within"] = float(np.sqrt(np.nanmean(r_all ** 2)))
+    S["per_rating_sd"] = {k: pooled["params"][k] / S["rating_sd_within"] for k in ("alpha", "beta", "r_Q")}
+    S["boot_sign"] = {"alpha_n_nonnegative": int(sum(bb["alpha"] >= 0 for bb in boots)),
+                      "beta_n_nonpositive": int(sum(bb["beta"] <= 0 for bb in boots)), "n_boot": len(boots)}
     # ---- sensitivity -----------------------------------------------------------
     loaders = ds["loaders"]() if ds.get("loaders") else R.default_sensitivity_loaders(ds["features"], ds["artifact_rule"])
     ci_k = S["profiles"]["k_inh"]["time_constant_ci_min"]
@@ -321,6 +362,66 @@ def fig9_session(w: Writer, model: DeviationDMN, sessions: list[dict], name: str
             "yPhi_axis": list(lim_p)}
 
 
+def fig_session_runs(w: Writer, model: DeviationDMN, sessions: list[dict], name: str, gap_min: float = 30.0) -> dict:
+    """`fig9_session` for a session made of several runs joined by long gaps
+    (ds007216: three runs, 60 min apart in model time): one column per run,
+    time counted from the start of each run."""
+    s = example_session(sessions)
+    _, inf_b = kalman_filter_irregular(model, s, return_innovations=True)
+    _, inf_a = kalman_filter_irregular(model, s, return_innovations=True, use_rating=False)
+    F = inf_b["filtered"]
+    t, mA, mP = F[:, 0], F[:, 2], F[:, 3]
+    sA, sP = np.sqrt(np.clip(F[:, 4], 0, None)), np.sqrt(np.clip(F[:, 6], 0, None))
+    te, y = np.asarray(s["t"]), np.asarray(s["y"])
+    pb, pa = inf_b["pred_rating"], inf_a["pred_rating"]
+    cuts = np.flatnonzero(np.diff(te) > gap_min)
+    starts = np.r_[te[0], te[cuts + 1]]
+    ends = np.r_[te[cuts], te[-1]]
+    n = len(starts)
+    fig, ax = plt.subplots(3, n, figsize=(7.2, 5.4), sharex="col", sharey="row", squeeze=False)
+    lim_p = (-4.0, 4.0)
+    n_clip = int(np.sum((y[:, 1] < lim_p[0]) | (y[:, 1] > lim_p[1])))
+    ep = float(np.median(np.diff(te)[np.diff(te) < gap_min]))
+    for j, (a, b) in enumerate(zip(starts, ends)):
+        a0 = a - ep                                           # start of the run (epochs are stamped at their end)
+        se = (te >= a - 1e-9) & (te <= b + 1e-9)
+        sf = (t >= a - 1e-9) & (t <= b + 1e-9)
+        for k, (m, sd, col, lab) in enumerate(((mA, sA, BLUE, r"$A$"), (mP, sP, MAGENTA, r"$\Phi$"))):
+            ax[k, j].plot(te[se] - a0, y[se, k], ".", ms=2.6, color=GRAY, label="observed")
+            ax[k, j].fill_between(t[sf] - a0, (m - 2 * sd)[sf], (m + 2 * sd)[sf], color=col, alpha=0.18, lw=0)
+            ax[k, j].plot(t[sf] - a0, m[sf], color=col, lw=1.0, label=f"filtered {lab} $\\pm$ 2 SD")
+        sb = (pb[:, 0] >= a - 1e-9) & (pb[:, 0] <= b + ep)
+        sa_ = (pa[:, 0] >= a - 1e-9) & (pa[:, 0] <= b + ep)
+        ax[2, j].errorbar(pb[sb, 0] - a0, pb[sb, 1], yerr=2 * np.sqrt(pb[sb, 2]), fmt="o", ms=3, color=BLUE, lw=0.8,
+                          capsize=0, label=r"predicted, EEG + past ratings ($\pm$ 2 SD)")
+        ax[2, j].plot(pa[sa_, 0] - a0, pa[sa_, 1], "s", ms=3, mfc="none", color=ORANGE, label="predicted, EEG only")
+        ax[2, j].plot(pb[sb, 0] - a0, pb[sb, 3], "k.", ms=6, label="observed")
+        ax[2, j].axhline(0, color=GRAY, lw=0.5)
+        ax[2, j].set_xlabel("time in run (min)")
+        ax[0, j].set_title(f"run {j + 1}", fontsize=8.5)
+    ax[0, 0].set_ylabel(r"$y_A$ (alpha, SD units)")
+    ax[1, 0].set_ylabel(r"$y_\Phi$ (LZc, SD units)")
+    ax[2, 0].set_ylabel("rating $-$ session mean")
+    ax[0, 0].set_ylim(np.nanmin(y[:, 0]) - 0.3, np.nanmax(y[:, 0]) + 1.5)
+    ax[1, 0].set_ylim(*lim_p)
+    top = max(np.nanmax(pb[:, 3]), np.nanmax(pb[:, 1] + 2 * np.sqrt(pb[:, 2])))
+    ax[2, 0].set_ylim(top=top + 0.6)
+    ax[0, 0].legend(frameon=False, loc="upper left", ncol=1, fontsize=6.5)
+    ax[1, 0].legend(frameon=False, loc="upper left", ncol=1, fontsize=6.5)
+    handles, labels = ax[2, 0].get_legend_handles_labels()
+    if n_clip:
+        ax[1, n - 1].text(0.98, 0.03, f"{n_clip} epoch{'s' if n_clip > 1 else ''} outside the axis range",
+                          transform=ax[1, n - 1].transAxes, ha="right", va="bottom", fontsize=6.5, color=GRAY)
+    fig.suptitle(f"{s['sub']} {s['ses']}: {int(np.isfinite(s['rating']).sum())} rated probes, "
+                 f"{100 * s['missing_frac']:.0f} % missing epochs", fontsize=9, y=0.995)
+    fig.tight_layout(rect=(0, 0.045, 1, 1))
+    fig.legend(handles, labels, frameon=False, loc="lower center", ncol=3, fontsize=7)   # ratings row
+    w.fig(fig, name)
+    return {"session": f"{s['sub']} {s['ses']}", "group": s["group"], "n_rated": int(np.isfinite(s["rating"]).sum()),
+            "missing_frac": s["missing_frac"], "n_runs": int(n), "run_minutes": [float(b - a + ep) for a, b in zip(starts, ends)],
+            "n_yPhi_outside_axis": n_clip, "yPhi_axis": list(lim_p)}
+
+
 def fig10_profiles(w: Writer, fr: dict, name: str = "fig10_realdata_profiles") -> None:
     from matplotlib.ticker import NullFormatter
     pooled = fr["pooled"]
@@ -380,18 +481,18 @@ def tables(w: Writer, S: dict, ds: dict | None = None) -> None:
 # =============================================================================
 def run(out: str | None = None, n_ppc: int = 200, seed: int = CFG.SEED, verbose: bool = True,
         dataset: str = "ds001787") -> dict:
-    ds = DATASETS[dataset] if dataset in DATASETS else _osf_dataset()
+    ds = DATASETS[dataset] if dataset in DATASETS else (_ds007216_dataset() if dataset == "ds007216" else _osf_dataset())
     out = out or ds["out"]
     gates.require(ds["gates"][3])
     d = ds["results"]
     fr, br, cr = (_json(os.path.join(d, f"{n}_results.json")) for n in ("fit", "boot", "check"))
     e1 = _json(os.path.join(d, "e1_design_crb.json"))
-    sessions, info = R.load_feature_sessions(ds["features"], artifact_rule=ds["artifact_rule"])
+    sessions, info = R.load_feature_sessions(ds["features"], artifact_rule=ds["artifact_rule"], **ds.get("load_kw", {}))
     model = DeviationDMN(**fr["pooled"]["params"])
     w = Writer(out)
     print(f"Hinh/bang phan du lieu that ({dataset}) -> {out}", flush=True)
     S = summarise(fr, br, cr, e1, sessions, info, model, n_ppc, seed, verbose, ds)
-    S["fig9_session"] = fig9_session(w, model, sessions, ds["fig_session"])
+    S["fig9_session"] = (fig_session_runs if ds.get("split_runs") else fig9_session)(w, model, sessions, ds["fig_session"])
     fig10_profiles(w, fr, ds["fig_profiles"])
     tables(w, S, ds)
     with open(os.path.join(out, "summary.json"), "w", encoding="utf-8") as f:
@@ -409,7 +510,7 @@ def main(argv=None):
     p.add_argument("--out", default=None, help="mặc định outputs/paper/<realdata|osf3uszv>")
     p.add_argument("--n-ppc", type=int, default=200)
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--dataset", choices=["ds001787", "osf3uszv"], default="ds001787")
+    p.add_argument("--dataset", choices=["ds001787", "osf3uszv", "ds007216"], default="ds001787")
     a = p.parse_args(argv)
     run(a.out, a.n_ppc, a.seed, dataset=a.dataset)
 

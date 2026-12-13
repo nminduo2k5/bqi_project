@@ -67,7 +67,10 @@ def fig_pred_vs_achieved(save=_save) -> dict:
         "ds001787": json.load(open(ROOT / "outputs/paper/realdata/summary.json", encoding="utf-8")),
         "OSF 3uszv": json.load(open(ROOT / "outputs/paper/osf3uszv/summary.json", encoding="utf-8")),
     }
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.9), sharey=True)
+    third = ROOT / "outputs/paper/ds007216/summary.json"
+    if third.is_file():
+        ds["ds007216"] = json.load(open(third, encoding="utf-8"))
+    fig, axes = plt.subplots(1, len(ds), figsize=(7.1, 3.1 if len(ds) > 2 else 2.9), sharey=True)
     x = np.arange(len(PARAMS))
     summary = {}
     for ax, (name, d) in zip(axes, ds.items()):
@@ -80,14 +83,20 @@ def fig_pred_vs_achieved(save=_save) -> dict:
         ax.set_yscale("log")
         ax.set_xticks(x)
         ax.set_xticklabels([LABELS[p] for p in PARAMS])
-        ax.set_title(f"{name}: {d['data']['n_kept']} sessions, {d['data']['n_rated_probes_kept']:,} probes")
+        ax.set_title(f"{name}: {d['data']['n_kept']} sessions, {d['data']['n_rated_probes_kept']:,} probes",
+                     fontsize=7.5 if len(ds) > 2 else None)
         ax.grid(axis="y", lw=0.3, alpha=0.5)
         summary[name] = {p: {k: round(100.0 * e[p][k], 2) for k, *_ in SERIES} for p in PARAMS}
     axes[0].set_ylabel("relative error (%)")
     for ax in axes:
         ax.text(6.45, 21.5, "20 %", color="grey", fontsize=6.5, ha="right")
-    axes[1].legend(frameon=False, loc="lower left", ncol=1)
-    fig.tight_layout(w_pad=1.5)
+    if len(ds) > 2:                                # three panels: no room inside an axis
+        h, l = axes[0].get_legend_handles_labels()
+        fig.tight_layout(w_pad=1.2, rect=(0, 0.07, 1, 1))
+        fig.legend(h, l, frameon=False, loc="lower center", ncol=4, fontsize=7)
+    else:
+        axes[1].legend(frameon=False, loc="lower left", ncol=1)
+        fig.tight_layout(w_pad=1.5)
     save(fig, "fig1_pred_vs_achieved")
     return summary
 

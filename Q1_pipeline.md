@@ -2,6 +2,8 @@
 
 > **Phiên bản 2.4 — 03/11/2026** (v2.3: 25/10, v2.2: 24/10, v2.1: 17/10). Thay cho v1.0 (trục mức-ý-thức với ANPHY/Chennu/ds003969), hoãn từ 03/10/2026 vì cần ~90 GB. Bản v1.0 còn trong lịch sử git; tóm tắt ở Phụ lục A.
 >
+> **v2.5 — thêm ba bộ dữ liệu (mục 17, 30/11/2026):** thầy yêu cầu chạy thêm thực nghiệm. ds007216 (Kucyi, EEG–fMRI có experience sampling, CC0) fit đủ M1 như hai bộ trước, cổng D0–D3; L-FAME (thiền tập trung trước/sau 6 tuần, CC BY-NC) chỉ phần EEG của M1, cổng L0–L2; Sleep-EDF Expanded (PhysioNet) kiểm thứ tự LZc tỉnh > REM > N3 theo Bảng 4 của BQI, cổng S0–S1. **Trạng thái 30/11/2026: mã xong, các cổng trước khi khoá (D0, D1, L0, L1, S0, S1) PASS, ba bản đăng ký trước đã soạn, chưa khoá, chưa tải EEG.**
+>
 > **v2.4 — bộ dữ liệu thứ hai (mục 16):** theo yêu cầu của thầy (02/11/2026) thêm OSF 3uszv (Rodriguez-Larios 2021, 29 thiền lâu năm + 29 mới, 58 phiên ~57 phút, 2258 probe, phòng thí nghiệm độc lập) để lặp lại kết quả ds001787 và có đủ lực cho so sánh nhóm (MDE 0,37 log thay vì 0,51). Cùng mã, cùng mô hình, cổng F0–F3 riêng, đăng ký trước riêng (`predictions_osf3uszv.md`, khoá 03/11/2026 09:21 UTC). **Trạng thái 09/11/2026: XONG, F0–F3 đều PASS; kết quả cuối (sau khi xử lý lại 17 phiên bằng ICLabel) đã viết vào bài, mục 4.8 và Phụ lục H.2, bản Anh và Việt.**
 >
 > **Trạng thái 25/10/2026: XONG, E0–E3 đều PASS.** Đăng ký trước khoá 19/10/2026 13:48 UTC, file EEG đầu tiên tải 13:49 UTC. 22/40 phiên giữ lại theo quy tắc đã khoá. Kết quả: 1/k_inh = 0,76 phút (CI profile 0,49–1,17); SE Fisher của k_inh 9,9 % (dự đoán 9,1–13,3 %) nhưng SE profile/Hessian 22 % → kênh alpha sai đặc tả; E-H1 đạt (Fisher), E-H2 không đạt, E-H3 đạt về dấu, E-H4 không xác định, E-H5 không đạt; quy tắc 4/5 chỉ đạt với α. Đã viết vào bài: mục 4.7, Hình 9–10, Bảng 9–10, Phụ lục H (`template_latex/`, bản Anh và Việt). Số liệu: `outputs/paper/realdata/summary.json`; tóm tắt cho thầy: `outputs/paper/realdata/TOM_TAT_GUI_THAY.md`.
@@ -30,6 +32,7 @@
 14. Quy tắc liêm chính
 15. Checklist trước khi nộp
 16. Bộ dữ liệu thứ hai: OSF 3uszv (v2.4)
+17. Ba bộ dữ liệu bổ sung: ds007216, L-FAME, Sleep-EDF (v2.5)
 - Phụ lục A. Hướng trục mức-ý-thức (v1.0, hoãn)
 
 ---
@@ -474,6 +477,42 @@ python main.py osf3uszv compare [--joint]   # bảng hai bộ + R1–R3 (+ fit c
 ```
 
 **Đưa vào bài.** Mục 4.7 hiện tại thành 4.7 (ds001787) + 4.8 (OSF 3uszv, lặp lại và so sánh nhóm); Phụ lục H thêm phần H.2; Bảng so sánh hai bộ (1/k_inh, 1/k_d, α/SD_r, β/SD_r, hiệu nhóm, tỉ số Hessian/Fisher). Fit chung hai bộ với k_inh riêng từng bộ là khám phá.
+
+
+## 17. Ba bộ dữ liệu bổ sung: ds007216, L-FAME, Sleep-EDF (v2.5, 30/11/2026)
+
+**Lý do.** Thầy yêu cầu thêm thực nghiệm (30/11/2026). Danh sách EEG của PhysioNet (28 mục) không có bộ nào về thiền hay có tự chấm
+trong phiên, nên không thay được thực nghiệm chính; dùng một bộ ngủ của PhysioNet cho phép kiểm đại diện Φ, và hai bộ ở nơi khác cho M1.
+
+| Bộ | Vai trò | Thiết kế | Cổng trước khi khoá (30/11/2026) | EEG cần tải |
+|---|---|---|---|---|
+| ds007216 (OpenNeuro/NEMAR, Kucyi, CC0) | bộ thứ ba cho M1 đủ 10 tham số; kiểm tra ổn định k_inh giữa hai buổi quét (D-H5) | 24 người, 47 buổi EEG–fMRI, 3 lượt × 6 lần nghỉ 45–60 s + 13 câu hỏi 1–9; rating r = 10 − att | D0 PASS (97,2 % mốc khớp trong 0,1 s; 4/140 lượt không căn được, bỏ); D1 PASS (hạng 10/10, CRB k_inh 10,0 %, MDE ses-002 − ses-001 0,56 log) | 3,56 GB (`_Bergen_CWreg`, 280 file) |
+| L-FAME (Hugging Face, CC BY-NC 4.0) | phần EEG của M1 (7 tham số); pt. (51) của BQI (k_inh thiền > nghỉ, L-H1) và T5 theo thời gian (sau > trước 6 tuần tập, L-H2) | 74 người mới, 44 đo lại; khối nghỉ nhắm mắt 2 × 240 s, thiền im lặng 480 s; 64 kênh 250 Hz | L0 PASS (118/118 phiên đủ khối, quy tắc ≥ 90 % độ dài); L1 PASS (hạng 7/7, CRB k_inh 13,6 %, MDE thiền − nghỉ 0,52, sau − trước 0,70) | 13,7 GB (118 file `.eeg`) |
+| Sleep-EDF Expanded, Sleep Cassette (PhysioNet, ODC-By) | thứ tự của đại diện Φ qua trạng thái: Bảng 4 của BQI (PCI tỉnh > REM > N3) với LZc thô (S-H1) và LZc khử phổ (S-H2) | đêm đầu của 78 người, Fpz-Cz + Pz-Oz 100 Hz, hypnogram R&K 30 s | S0 PASS (78/78 hypnogram, trung vị 100 % epoch có nhãn); S1 PASS (60 người đủ ≥ 10 epoch W/R/N3, MDE d_z 0,36) | ≈ 3,6 GB (78 file PSG) |
+
+**Những điểm phát hiện khi làm các cổng (đã ghi vào bản đăng ký trước):**
+- ds007216: mã mốc câu hỏi đổi theo đợt ghi (`S  1`, `S 39`, `S167`, luôn kèm `S255`); 84 mốc mỗi lượt = 78 câu hỏi + 6 mốc bắt đầu nghỉ.
+  Quy tắc căn: theo xung TR đầu; nếu < 90 % câu hỏi khớp trong 0,1 s thì dùng độ dịch khớp nhiều câu nhất (2 lượt); không đạt thì bỏ lượt (4 lượt).
+  Bản đã khử nhiễu giữ nguyên trục thời gian của EEG thô (kiểm trên header `.set` của một lượt, không đọc mẫu).
+- Sleep-EDF: tên PSG có đuôi E0, F0 hoặc G0; 18/78 người bị loại khỏi phép thử vì ít N3 (người cao tuổi).
+- L-FAME: sub-36 sau tập ghi ngắn 38 s, khối thiền im lặng còn 442/480 s; quy tắc ≥ 90 % độ dài khối, cắt ở cuối file.
+
+**Mã.** `eeg/fetch_common.py` (tải tiếp khi đứt, kiểm sha256 / git-blob sha1, manifest); `eeg/loaders/{ds007216,lfame,sleepedf}.py`;
+`eeg/{ds007216,lfame,sleepedf}_features.py`; `model/{ds007216_pipeline,lfame_pipeline,sleepedf_analysis}.py`; `tests/test_new_datasets.py`
+(15 test). `model/realdata.py` mở rộng không đổi hành vi cũ: nhóm trong `design_crb` lấy từ dữ liệu, tham số `load_kw` cho ngưỡng giữ phiên
+riêng mỗi bộ; `preprocess_raw` nhận `notch_hz` (60 Hz cho hai bộ Mỹ). Các test cũ của ds001787 và OSF 3uszv vẫn pass.
+
+**Thứ tự chạy (người dùng tự chạy, mỗi lệnh một lần):**
+```
+python main.py ds007216 preregister --yes   # sau khi thầy/người dùng duyệt preregistration/predictions_ds007216.md
+python main.py ds007216 fetch --kind eeg    # 3,56 GB
+python main.py ds007216 preprocess          # vài giờ
+python main.py ds007216 fit | boot | check
+python main.py lfame preregister --yes && python main.py lfame fetch --kind eeg   # 13,7 GB
+python main.py lfame preprocess && python main.py lfame fit && python main.py lfame boot
+python main.py sleepedf preregister --yes && python main.py sleepedf fetch --kind eeg   # ~3,6 GB
+python main.py sleepedf preprocess && python main.py sleepedf analyze
+```
 
 ---
 

@@ -7,6 +7,10 @@
       "n_rated_probes": 554,
       "kept_expert": 12,
       "kept_novice": 10,
+      "kept_by_group": {
+        "expert": 12,
+        "novice": 10
+      },
       "tau_inh_min": 0.7579959063801538,
       "tau_inh_ci95_min": [
         0.4939235933052374,
@@ -86,6 +90,10 @@
       "n_rated_probes": 1838,
       "kept_expert": 25,
       "kept_novice": 23,
+      "kept_by_group": {
+        "expert": 25,
+        "novice": 23
+      },
       "tau_inh_min": 7.1182798706449875,
       "tau_inh_ci95_min": [
         5.720142103569711,
@@ -157,6 +165,86 @@
         "F3": true
       },
       "locked_utc": "2026-11-03T09:21:17+00:00"
+    },
+    "ds007216": {
+      "n_sessions_kept": 45,
+      "n_sessions_total": 47,
+      "n_subjects_kept": 24,
+      "n_rated_probes": 778,
+      "kept_expert": null,
+      "kept_novice": null,
+      "kept_by_group": {
+        "ses-001": 23,
+        "ses-002": 22
+      },
+      "tau_inh_min": 0.37972330233792145,
+      "tau_inh_ci95_min": [
+        0.26480215635362286,
+        0.588275093908526
+      ],
+      "tau_d_min": 0.2056400267622833,
+      "tau_d_ci95_min": null,
+      "k_int": 0.003912261575194437,
+      "alpha": -0.6022306032235447,
+      "alpha_ci95": [
+        -1.2856715852221998,
+        0.08121037877511028
+      ],
+      "beta": 0.47557918664341065,
+      "beta_ci95": [
+        0.12055063941817107,
+        0.8306077338686502
+      ],
+      "rating_sd_within": 2.3632996848071945,
+      "alpha_per_sd": -0.254826168299801,
+      "beta_per_sd": 0.20123524312246074,
+      "r_Q_per_sd": 0.9794653173884446,
+      "snr_A_fitted": 1.1045896712196803,
+      "snr_Phi_fitted": 0.7308784754205758,
+      "k_inh_rel_se_fisher": 0.15043942295366505,
+      "k_inh_rel_se_observed": 0.20022859707155644,
+      "k_inh_rel_se_profile": 0.20362543824402102,
+      "k_inh_rmse_boot": 0.15152680712461414,
+      "k_inh_crb_pred": 0.09953086186943637,
+      "k_inh_ratio_rmse_se": 1.0072280533227251,
+      "obs_over_exp_k_inh_real": 1.330958289658066,
+      "obs_over_exp_k_inh_sim": 1.0267024624676382,
+      "obs_over_exp_sigma_A_real": 1.3488962189524776,
+      "obs_over_exp_r_A_real": 1.3152526997623615,
+      "H1_supported_fisher": true,
+      "H2_supported": false,
+      "H2_delta_a_M1_vs_N2": 0.0015605127561165546,
+      "H2_delta_b_M1_vs_N1": 0.0014309303572835703,
+      "H2_delta_b_M1_vs_N3": 0.14374410178665725,
+      "H3_supported": false,
+      "H4_sign_determined": true,
+      "H5_log_k_inh_expert_minus_novice": 0.42490932533619885,
+      "H5_ci95": [
+        -0.1420109579124812,
+        0.9918296085848789
+      ],
+      "H5_supported_theory": false,
+      "H5_opposite_direction": false,
+      "H5_mde_log": 0.5575643158659698,
+      "ljung_box_p_A_median": 0.480238255007684,
+      "ljung_box_p_Phi_median": 0.580827127375294,
+      "sensitivity_alpha_sign_kept": "7/7",
+      "sensitivity_beta_sign_kept": "7/7",
+      "sensitivity_tau_inh_in_ci": "6/7",
+      "meta_tau_inh_min": 0.5316091316961474,
+      "meta_tau_inh_ci95_min": [
+        0.25282144247823385,
+        1.117817642888666
+      ],
+      "meta_n": 18,
+      "meta_tau": 1.4226944594942494,
+      "gates": {
+        "D0": true,
+        "D1": true,
+        "D2": true,
+        "D3": true
+      },
+      "locked_utc": "2026-11-30T02:30:24+00:00"
     }
   },
   "replication": {
@@ -198,6 +286,42 @@
       "ds001787": -1.1871984634137944,
       "osf": 0.13665820505425508,
       "same_sign": false
+    }
+  },
+  "replication_ds007216": {
+    "R1_tau_inh": {
+      "ds007216_min": 0.37972330233792145,
+      "ds007216_ci95": [
+        0.26480215635362286,
+        0.588275093908526
+      ],
+      "ds001787_ci95": [
+        0.4939235933052374,
+        1.165821185771355
+      ],
+      "osf_ci95": [
+        5.720142103569711,
+        9.082154627462568
+      ],
+      "overlaps_ds001787": true,
+      "overlaps_osf": false,
+      "ratio_point_estimates_over_ds001787": 0.5009569301651093,
+      "ratio_point_estimates_over_osf": 0.053344812122920186
+    },
+    "R2_misspecification": {
+      "ds007216_obs_over_exp": {
+        "obs_over_exp_k_inh_real": 1.330958289658066,
+        "obs_over_exp_sigma_A_real": 1.3488962189524776,
+        "obs_over_exp_r_A_real": 1.3152526997623615,
+        "obs_over_exp_k_inh_sim": 1.0267024624676382
+      },
+      "replicated": false
+    },
+    "R3_tau_d": {
+      "ds007216_min": 0.2056400267622833,
+      "ds007216_profile_ci95": null,
+      "ds001787_min": 5.011637986285633,
+      "osf_min": 0.6321747118919725
     }
   }
 }

@@ -1,0 +1,576 @@
+{
+  "n_sessions": 47,
+  "n_probes": 816,
+  "subject_minutes": 1498.93588,
+  "missing_frac_mean": 0.543304233185332,
+  "rank_10": {
+    "rank": 10,
+    "n_identifiable_candidates": 10,
+    "min_rel_eigenvalue": 0.1155202231654895,
+    "condition_number": 8.656492972381479,
+    "null_directions": []
+  },
+  "rank_11_with_rho": {
+    "rank": 11,
+    "n_identifiable_candidates": 11,
+    "min_rel_eigenvalue": 0.11582029615101361,
+    "condition_number": 8.634065299713434,
+    "null_directions": []
+  },
+  "crb": {
+    "pooled": {
+      "k_inh": 0.09953086186943637,
+      "k_int": 0.12618298918429077,
+      "k_d": 0.1289406439097536,
+      "sigma_A": 0.04063104216072164,
+      "sigma_Phi": 0.04764963707865311,
+      "alpha": 0.022531917961490688,
+      "beta": 0.04514916158043544,
+      "r_A": 0.015229242875826688,
+      "r_Phi": 0.012992618475604876,
+      "r_Q": 0.03110207468219762
+    },
+    "ses-001": {
+      "k_inh": 0.13901736270428733,
+      "k_int": 0.17550483034392697,
+      "k_d": 0.17991612625276168,
+      "sigma_A": 0.05699050224039446,
+      "sigma_Phi": 0.06650445539651824,
+      "alpha": 0.03165068315181005,
+      "beta": 0.06344362197297097,
+      "r_A": 0.021445807405266477,
+      "r_Phi": 0.018299906630322386,
+      "r_Q": 0.043742605916000384,
+      "_n_sessions": 24
+    },
+    "ses-002": {
+      "k_inh": 0.14257269968047595,
+      "k_int": 0.18154848213915992,
+      "k_d": 0.1848895688066594,
+      "sigma_A": 0.05794355636466497,
+      "sigma_Phi": 0.0683054623178308,
+      "alpha": 0.03208365542067292,
+      "beta": 0.06426566313559808,
+      "r_A": 0.021630425682689573,
+      "r_Phi": 0.01844989557724217,
+      "r_Q": 0.04423151966472483,
+      "_n_sessions": 23
+    }
+  },
+  "group_difference_log_k_inh": {
+    "groups": [
+      "ses-001",
+      "ses-002"
+    ],
+    "se_diff": 0.19913011280927495,
+    "mde_80pct_alpha05": 0.5575643158659698,
+    "mde_factor": 1.746413603832032
+  },
+  "nominal": {
+    "k_inh": 0.2,
+    "k_int": 0.081,
+    "k_d": 0.034,
+    "sigma_A": 0.1,
+    "sigma_Phi": 0.05,
+    "alpha": 2.34,
+    "beta": 1.87,
+    "r_A": 0.1,
+    "r_Phi": 0.1,
+    "r_Q": 0.3
+  },
+  "sessions": [
+    {
+      "sub": "sub-001",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 175,
+      "n_masked": 87,
+      "missing_frac": 0.49714285714285716,
+      "n_probes": 18,
+      "duration_min": 29.36199
+    },
+    {
+      "sub": "sub-001",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 162,
+      "n_masked": 74,
+      "missing_frac": 0.4567901234567901,
+      "n_probes": 18,
+      "duration_min": 27.42499
+    },
+    {
+      "sub": "sub-002",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 190,
+      "n_masked": 101,
+      "missing_frac": 0.531578947368421,
+      "n_probes": 18,
+      "duration_min": 31.940656666666666
+    },
+    {
+      "sub": "sub-002",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 191,
+      "n_masked": 105,
+      "missing_frac": 0.5497382198952879,
+      "n_probes": 18,
+      "duration_min": 31.940656666666662
+    },
+    {
+      "sub": "sub-003",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 139,
+      "n_masked": 81,
+      "missing_frac": 0.5827338129496403,
+      "n_probes": 12,
+      "duration_min": 23.411659999999998
+    },
+    {
+      "sub": "sub-003",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 199,
+      "n_masked": 110,
+      "missing_frac": 0.5527638190954773,
+      "n_probes": 18,
+      "duration_min": 33.448323333333335
+    },
+    {
+      "sub": "sub-004",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 198,
+      "n_masked": 108,
+      "missing_frac": 0.5454545454545454,
+      "n_probes": 18,
+      "duration_min": 33.32199
+    },
+    {
+      "sub": "sub-004",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 183,
+      "n_masked": 95,
+      "missing_frac": 0.5191256830601093,
+      "n_probes": 18,
+      "duration_min": 30.832656666666665
+    },
+    {
+      "sub": "sub-005",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 197,
+      "n_masked": 113,
+      "missing_frac": 0.5736040609137056,
+      "n_probes": 18,
+      "duration_min": 33.18765666666666
+    },
+    {
+      "sub": "sub-006",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 204,
+      "n_masked": 115,
+      "missing_frac": 0.5637254901960784,
+      "n_probes": 18,
+      "duration_min": 34.106323333333336
+    },
+    {
+      "sub": "sub-006",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 183,
+      "n_masked": 99,
+      "missing_frac": 0.5409836065573771,
+      "n_probes": 18,
+      "duration_min": 30.74399
+    },
+    {
+      "sub": "sub-007",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 69,
+      "n_masked": 42,
+      "missing_frac": 0.6086956521739131,
+      "n_probes": 6,
+      "duration_min": 11.600330000000001
+    },
+    {
+      "sub": "sub-007",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 203,
+      "n_masked": 115,
+      "missing_frac": 0.5665024630541872,
+      "n_probes": 18,
+      "duration_min": 34.122323333333334
+    },
+    {
+      "sub": "sub-008",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 195,
+      "n_masked": 112,
+      "missing_frac": 0.5743589743589743,
+      "n_probes": 18,
+      "duration_min": 32.76432333333334
+    },
+    {
+      "sub": "sub-008",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 195,
+      "n_masked": 106,
+      "missing_frac": 0.5435897435897435,
+      "n_probes": 18,
+      "duration_min": 32.66699
+    },
+    {
+      "sub": "sub-009",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 210,
+      "n_masked": 122,
+      "missing_frac": 0.580952380952381,
+      "n_probes": 18,
+      "duration_min": 35.292323333333336
+    },
+    {
+      "sub": "sub-009",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 189,
+      "n_masked": 105,
+      "missing_frac": 0.5555555555555556,
+      "n_probes": 18,
+      "duration_min": 31.86899
+    },
+    {
+      "sub": "sub-010",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 195,
+      "n_masked": 106,
+      "missing_frac": 0.5435897435897435,
+      "n_probes": 18,
+      "duration_min": 32.783656666666666
+    },
+    {
+      "sub": "sub-010",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 177,
+      "n_masked": 90,
+      "missing_frac": 0.5084745762711864,
+      "n_probes": 18,
+      "duration_min": 29.76099
+    },
+    {
+      "sub": "sub-011",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 263,
+      "n_masked": 160,
+      "missing_frac": 0.6083650190114068,
+      "n_probes": 18,
+      "duration_min": 44.09532333333333
+    },
+    {
+      "sub": "sub-011",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 234,
+      "n_masked": 148,
+      "missing_frac": 0.6324786324786325,
+      "n_probes": 18,
+      "duration_min": 39.30199
+    },
+    {
+      "sub": "sub-012",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 218,
+      "n_masked": 133,
+      "missing_frac": 0.6100917431192661,
+      "n_probes": 18,
+      "duration_min": 36.65365666666666
+    },
+    {
+      "sub": "sub-012",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 204,
+      "n_masked": 119,
+      "missing_frac": 0.5833333333333334,
+      "n_probes": 18,
+      "duration_min": 34.17265666666667
+    },
+    {
+      "sub": "sub-013",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 189,
+      "n_masked": 105,
+      "missing_frac": 0.5555555555555556,
+      "n_probes": 18,
+      "duration_min": 31.73499
+    },
+    {
+      "sub": "sub-013",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 196,
+      "n_masked": 87,
+      "missing_frac": 0.44387755102040816,
+      "n_probes": 18,
+      "duration_min": 32.78832333333333
+    },
+    {
+      "sub": "sub-014",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 185,
+      "n_masked": 97,
+      "missing_frac": 0.5243243243243243,
+      "n_probes": 18,
+      "duration_min": 31.192656666666668
+    },
+    {
+      "sub": "sub-014",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 178,
+      "n_masked": 91,
+      "missing_frac": 0.5112359550561798,
+      "n_probes": 18,
+      "duration_min": 29.884323333333334
+    },
+    {
+      "sub": "sub-015",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 228,
+      "n_masked": 140,
+      "missing_frac": 0.6140350877192983,
+      "n_probes": 18,
+      "duration_min": 38.25799
+    },
+    {
+      "sub": "sub-015",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 236,
+      "n_masked": 121,
+      "missing_frac": 0.5127118644067796,
+      "n_probes": 18,
+      "duration_min": 39.64132333333334
+    },
+    {
+      "sub": "sub-016",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 199,
+      "n_masked": 109,
+      "missing_frac": 0.5477386934673367,
+      "n_probes": 18,
+      "duration_min": 33.42599
+    },
+    {
+      "sub": "sub-016",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 193,
+      "n_masked": 105,
+      "missing_frac": 0.5440414507772021,
+      "n_probes": 18,
+      "duration_min": 32.36032333333333
+    },
+    {
+      "sub": "sub-017",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 198,
+      "n_masked": 109,
+      "missing_frac": 0.5505050505050505,
+      "n_probes": 18,
+      "duration_min": 33.25099
+    },
+    {
+      "sub": "sub-017",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 198,
+      "n_masked": 113,
+      "missing_frac": 0.5707070707070707,
+      "n_probes": 18,
+      "duration_min": 33.21565666666667
+    },
+    {
+      "sub": "sub-018",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 212,
+      "n_masked": 123,
+      "missing_frac": 0.5801886792452831,
+      "n_probes": 18,
+      "duration_min": 35.547990000000006
+    },
+    {
+      "sub": "sub-018",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 193,
+      "n_masked": 102,
+      "missing_frac": 0.5284974093264249,
+      "n_probes": 18,
+      "duration_min": 32.36132333333333
+    },
+    {
+      "sub": "sub-019",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 218,
+      "n_masked": 129,
+      "missing_frac": 0.591743119266055,
+      "n_probes": 18,
+      "duration_min": 36.698323333333335
+    },
+    {
+      "sub": "sub-019",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 212,
+      "n_masked": 124,
+      "missing_frac": 0.5849056603773585,
+      "n_probes": 18,
+      "duration_min": 35.65032333333333
+    },
+    {
+      "sub": "sub-020",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 189,
+      "n_masked": 95,
+      "missing_frac": 0.5026455026455027,
+      "n_probes": 18,
+      "duration_min": 31.753323333333334
+    },
+    {
+      "sub": "sub-020",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 168,
+      "n_masked": 77,
+      "missing_frac": 0.4583333333333333,
+      "n_probes": 18,
+      "duration_min": 28.34132333333333
+    },
+    {
+      "sub": "sub-021",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 177,
+      "n_masked": 88,
+      "missing_frac": 0.4971751412429379,
+      "n_probes": 18,
+      "duration_min": 29.645323333333334
+    },
+    {
+      "sub": "sub-021",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 164,
+      "n_masked": 75,
+      "missing_frac": 0.4573170731707317,
+      "n_probes": 18,
+      "duration_min": 27.651323333333334
+    },
+    {
+      "sub": "sub-023",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 182,
+      "n_masked": 91,
+      "missing_frac": 0.5,
+      "n_probes": 18,
+      "duration_min": 30.573323333333335
+    },
+    {
+      "sub": "sub-023",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 60,
+      "n_masked": 31,
+      "missing_frac": 0.5166666666666667,
+      "n_probes": 6,
+      "duration_min": 10.036996666666665
+    },
+    {
+      "sub": "sub-024",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 225,
+      "n_masked": 140,
+      "missing_frac": 0.6222222222222222,
+      "n_probes": 18,
+      "duration_min": 37.81965666666667
+    },
+    {
+      "sub": "sub-024",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 197,
+      "n_masked": 111,
+      "missing_frac": 0.5634517766497462,
+      "n_probes": 18,
+      "duration_min": 33.29865666666667
+    },
+    {
+      "sub": "sub-025",
+      "ses": "ses-001",
+      "group": "ses-001",
+      "n_epochs": 183,
+      "n_masked": 87,
+      "missing_frac": 0.47540983606557374,
+      "n_probes": 18,
+      "duration_min": 30.77399
+    },
+    {
+      "sub": "sub-025",
+      "ses": "ses-002",
+      "group": "ses-002",
+      "n_epochs": 168,
+      "n_masked": 76,
+      "missing_frac": 0.4523809523809524,
+      "n_probes": 18,
+      "duration_min": 28.226989999999997
+    }
+  ],
+  "gate_E1": {
+    "gate": "D1",
+    "passed": true,
+    "rank_10": 10,
+    "rank_11_with_rho": 11,
+    "min_rel_eigenvalue_10": 0.1155202231654895,
+    "min_rel_eigenvalue_11": 0.11582029615101361,
+    "crb_pooled": {
+      "k_inh": 0.09953086186943637,
+      "k_int": 0.12618298918429077,
+      "k_d": 0.1289406439097536,
+      "sigma_A": 0.04063104216072164,
+      "sigma_Phi": 0.04764963707865311,
+      "alpha": 0.022531917961490688,
+      "beta": 0.04514916158043544,
+      "r_A": 0.015229242875826688,
+      "r_Phi": 0.012992618475604876,
+      "r_Q": 0.03110207468219762
+    },
+    "n_sessions": 47,
+    "n_probes": 816,
+    "predictions_locked": false
+  }
+}

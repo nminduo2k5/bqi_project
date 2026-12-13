@@ -218,6 +218,96 @@ OSF = OsfData()
 
 
 @dataclass(frozen=True)
+class Ds007216Data:
+    """Third real dataset (Q1_pipeline.md v2.5): OpenNeuro ds007216 / NEMAR on007216,
+    Kucyi lab, simultaneous EEG-fMRI with resting-state experience sampling, 24
+    adults, two scanning sessions of three runs, six probes per run (13 items, 1-9).
+    EEG = the shared derivative after MR-gradient (BERGEN) and carbon-wire-loop
+    regression (`_Bergen_CWreg`), 250 Hz, resampled to 256 Hz. Everything not
+    listed is shared with ds001787 through REALDATA. Gates D0-D3."""
+    dataset: str = "ds007216"
+    data_dir: str = os.path.join("data", "ds007216")         # meta/, raw/ (events, sidecars), derivatives/eeg, features
+    results_dir: str = os.path.join("outputs", "results", "ds007216")
+    base_url: str = "https://data.nemar.org/on007216/v1.0.0"
+    eeg_suffix: str = "_Bergen_CWreg"          # gradient + CWL-regression corrected derivative
+    task: str = "ExperienceSampling"
+    target_sfreq: float = 256.0
+    notch_hz: float = 60.0                     # US mains (Philadelphia)
+    # ratings: primary = 10 - att (1 = completely mental ... 9 = completely physical);
+    # att = 0 ("mind blank" key) or outside 1..9 -> missing
+    rating_item: str = "att"
+    rating_reverse_from: int = 10
+    items: tuple = ("att", "past", "fut", "self", "ppl", "arou", "aff", "eng", "mvmt", "delib", "image", "ling", "conf")
+    rating_range: int = 4                      # deviations of a 1..9 scale lie in -8..8; PPC levels -4..4 after centring
+    run_gap_min: float = 60.0                  # runs of one session are joined with this gap (>> every time constant)
+    max_missing_frac: float = 0.75             # the probe sequences (13 items) take ~40 % of every run
+    min_probes_per_session: int = 8
+    artifact_rule: str = "adaptive"            # primary: session-adaptive threshold (MR-residual EEG); 150 uV = sensitivity
+    # gate D0 (probe decoding from func events + alignment to the EEG markers)
+    d0_min_decoded: float = 0.90
+    d0_min_sessions: int = 40
+    d0_max_offset_s: float = 0.1               # observed item-marker offsets ~ 17 ms
+    d0_min_match: float = 0.95
+
+
+DS007216 = Ds007216Data()
+
+
+@dataclass(frozen=True)
+class LfameData:
+    """Fourth dataset (Q1_pipeline.md v2.5): L-FAME (Li et al. 2026, Hugging Face,
+    CC BY-NC 4.0), 64-channel EEG of 74 novices randomised to three focused-
+    attention practices, 44 re-recorded after six weeks of daily practice. No
+    in-session ratings: the EEG part of M1 only (alpha, beta and r_Q dropped).
+    Blocks per session: restOE 120 s, restCE01 240 s, Medita 480 s (overt),
+    restCE02 240 s, slMedita 480 s (silent, eyes closed). Gates L0-L3."""
+    dataset: str = "lfame"
+    data_dir: str = os.path.join("data", "lfame")
+    results_dir: str = os.path.join("outputs", "results", "lfame")
+    repo: str = "L-FAME-Dataset-Benchmark/L-FAME"
+    sessions: tuple = ("ses-premedita", "ses-posmedita")
+    block_codes: tuple = (("Medita", 1), ("restCE01", 2), ("restCE02", 3), ("restOE", 4), ("slMedita", 5))
+    block_s: tuple = (("restOE", 120.0), ("restCE01", 240.0), ("Medita", 480.0), ("restCE02", 240.0), ("slMedita", 480.0))
+    rest_blocks: tuple = ("restCE01", "restCE02")    # eyes closed rest
+    med_block: str = "slMedita"                       # silent, eyes closed meditation
+    notch_hz: float = 60.0
+    target_sfreq: float = 250.0                # recorded at 250 Hz (LZc surrogates keep the spectrum)
+    max_missing_frac: float = 0.40
+    artifact_rule: str = "adaptive"
+    eeg_free: tuple = ("k_inh", "k_int", "k_d", "sigma_A", "sigma_Phi", "r_A", "r_Phi")
+    l0_min_blocks: float = 0.90                # fraction of sessions with all five block markers
+
+
+LFAME = LfameData()
+
+
+@dataclass(frozen=True)
+class SleepEdfData:
+    """Fifth dataset (Q1_pipeline.md v2.5): Sleep-EDF Expanded, Sleep Cassette
+    (PhysioNet, ODC-By), first night of every subject: test of the ordering of
+    the integration proxy across states in BQI Table 4 (wake > REM > N3).
+    Fpz-Cz and Pz-Oz at 100 Hz, R&K hypnograms in 30-s epochs. Gates S0-S2."""
+    dataset: str = "sleepedf"
+    data_dir: str = os.path.join("data", "sleepedf")
+    results_dir: str = os.path.join("outputs", "results", "sleepedf")
+    base_url: str = "https://physionet.org/files/sleep-edfx/1.0.0"
+    channels: tuple = ("EEG Fpz-Cz", "EEG Pz-Oz")
+    epoch_s: float = 30.0
+    wake_margin_min: float = 30.0              # wake kept from 30 min before sleep onset to 30 min after the last sleep epoch
+    stage_map: tuple = (("Sleep stage W", "W"), ("Sleep stage R", "R"), ("Sleep stage 1", "N1"),
+                        ("Sleep stage 2", "N2"), ("Sleep stage 3", "N3"), ("Sleep stage 4", "N3"))
+    l_freq: float = 0.5
+    h_freq: float = 40.0
+    reject_uv: float = 500.0                   # epochs above this peak-to-peak on either channel are dropped
+    n_surrogates: int = 20
+    min_epochs_per_stage: int = 10             # a subject enters a contrast with >= 10 epochs in both stages
+    s0_min_scored: float = 0.90                # scored fraction of the analysed window
+
+
+SLEEPEDF = SleepEdfData()
+
+
+@dataclass(frozen=True)
 class Gates:
     m0_residual_tol: float = 1e-6
     m0_p2_min_attenuation: float = 1e4

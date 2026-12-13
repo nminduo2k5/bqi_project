@@ -1,0 +1,15 @@
+{
+  "gate": "D3",
+  "description": "Đủ tốt để diễn giải (ds007216): phần dư trắng, LOSO, phân tích nhạy đã chạy",
+  "passed": true,
+  "time_utc": "2026-12-13T03:08:43+00:00",
+  "details": {
+    "ljung_box_p_median": [
+      0.480238255007684,
+      0.580827127375294
+    ],
+    "innovation_corr": -0.08183783824147389,
+    "loso_done": true,
+    "n_sensitivity_variants": 7
+  }
+}

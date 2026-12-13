@@ -87,6 +87,50 @@
         "rmse_boot": 1.67,
         "se_observed": 1.68
       }
+    },
+    "ds007216": {
+      "k_inh": {
+        "crb_pred_E1": 9.95,
+        "se_fisher": 15.04,
+        "rmse_boot": 15.15,
+        "se_observed": 20.02
+      },
+      "k_d": {
+        "crb_pred_E1": 12.89,
+        "se_fisher": 32.97,
+        "rmse_boot": 33.42,
+        "se_observed": 40.42
+      },
+      "sigma_A": {
+        "crb_pred_E1": 4.06,
+        "se_fisher": 11.11,
+        "rmse_boot": 11.12,
+        "se_observed": 14.98
+      },
+      "sigma_Phi": {
+        "crb_pred_E1": 4.76,
+        "se_fisher": 31.1,
+        "rmse_boot": 30.67,
+        "se_observed": 38.23
+      },
+      "r_A": {
+        "crb_pred_E1": 1.52,
+        "se_fisher": 4.98,
+        "rmse_boot": 5.38,
+        "se_observed": 6.55
+      },
+      "r_Phi": {
+        "crb_pred_E1": 1.3,
+        "se_fisher": 8.16,
+        "rmse_boot": 27.13,
+        "se_observed": 9.95
+      },
+      "r_Q": {
+        "crb_pred_E1": 3.11,
+        "se_fisher": 2.88,
+        "rmse_boot": 3.14,
+        "se_observed": 3.03
+      }
     }
   },
   "simulation": {

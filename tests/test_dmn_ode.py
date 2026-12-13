@@ -59,3 +59,15 @@ def test_parameter_dataset_recovers_population_mean():
     df = generate_ode_param_dataset(n_subjects=2000, seed=0)
     assert abs(df["k_inh"].mean() - ODE_PARAMS_REFERENCE["k_inh"]) < 0.01
     assert abs(df["alpha"].mean() - ODE_PARAMS_REFERENCE["alpha"]) < 0.2
+
+
+def test_discretize_large_dt_avoids_van_loan_overflow():
+    """Large rate * dt (e.g. 60-min inter-run gaps with fast decay) must not overflow Van Loan expm."""
+    m = StateSpaceDMN(k_inh=6.5, k_d=11.9, k_int=0.08, sigma_A=3.0, sigma_Phi=4.0)
+    P_inf = m.stationary_cov()
+    F, c, Q = m.discretize(dt=60.0)
+    assert np.all(np.isfinite(F)) and np.all(np.isfinite(c)) and np.all(np.isfinite(Q))
+    assert np.allclose(Q, P_inf - F @ P_inf @ F.T, atol=1e-12)
+    Fm, cm, Qm = m.discretize_many([0.1, 60.0, 120.0])
+    assert np.all(np.isfinite(Fm)) and np.all(np.isfinite(cm)) and np.all(np.isfinite(Qm))
+    assert np.allclose(Qm[1], Q, atol=1e-12)

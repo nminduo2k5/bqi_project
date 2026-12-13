@@ -68,6 +68,29 @@ VÍ DỤ SỬ DỤNG
   python main.py osf3uszv paper            # hình, bảng, summary.json → outputs/paper/osf3uszv (sau F3)
   python main.py osf3uszv compare [--joint]   # bảng so sánh hai bộ + kiểm tra lặp lại R1–R3 (+ fit chung) → outputs/paper/comparison
 
+  # Bộ thứ ba: ds007216 (Kucyi, EEG-fMRI + experience sampling, CC0), cổng D0 → D3
+  python main.py ds007216 fetch            # events + sidecar (~5 MB, không có mẫu EEG)
+  python main.py ds007216 ratings          # D0: giải mã 13 câu hỏi, khớp mốc S 1
+  python main.py ds007216 design-crb       # D1: Rothenberg + CRB trên lịch probe thật
+  python main.py ds007216 preregister --yes
+  python main.py ds007216 fetch --kind eeg [--dry-run]   # EEG đã khử nhiễu MR, 3,6 GB, cần lock
+  python main.py ds007216 preprocess | fit | boot | check   # D2, D3 → outputs/results/ds007216
+
+  # Bộ thứ tư: L-FAME (thiền tập trung, trước/sau 6 tuần, CC BY-NC), chỉ phần EEG của M1, cổng L0 → L2
+  python main.py lfame fetch               # vhdr/vmrk/sidecar/bảng hỏi (nhỏ)
+  python main.py lfame blocks              # L0: mốc khối restCE01, restCE02, slMedita
+  python main.py lfame design-crb          # L1: CRB phần EEG trên độ dài khối thật
+  python main.py lfame preregister --yes
+  python main.py lfame fetch --kind eeg [--dry-run]      # file .eeg, ~14 GB, cần lock
+  python main.py lfame preprocess | fit | boot           # L2 → outputs/results/lfame
+
+  # Bộ thứ năm: Sleep-EDF Expanded (PhysioNet), thứ tự LZc tỉnh > REM > N3 (Bảng 4 BQI), cổng S0 → S1
+  python main.py sleepedf fetch            # hypnogram đêm đầu (nhỏ)
+  python main.py sleepedf hypnograms       # S0 + S1: giải mã nhãn, số người đủ W/R/N3
+  python main.py sleepedf preregister --yes
+  python main.py sleepedf fetch --kind eeg [--dry-run]   # PSG đêm đầu, ~3,6 GB, cần lock
+  python main.py sleepedf preprocess | analyze           # → outputs/results/sleepedf
+
   # Pipeline Q1 (Q1_pipeline.md): kiểm định công cụ, cổng, đăng ký trước
   python main.py validate-tools            # cổng G0 (dữ liệu tổng hợp)
   python main.py validate-tools --g3       # + cổng G3 (phục hồi tham số mô hình 7.2, chậm)
@@ -294,7 +317,15 @@ def cmd_gates(args):
         print(f"{g}  {mark:4s}  {desc}{when}")
     for label, pred, lock, cmd in (("Đăng ký trước (EEG v1.0)", gates.PREDICTIONS, gates.LOCK, "python main.py preregister"),
                                    ("Đăng ký trước (ds001787)", gates.PREDICTIONS_REALDATA, gates.LOCK_REALDATA,
-                                    "python main.py realdata preregister --yes")):
+                                    "python main.py realdata preregister --yes"),
+                                   ("Đăng ký trước (OSF 3uszv)", gates.PREDICTIONS_OSF, gates.LOCK_OSF,
+                                    "python main.py osf3uszv preregister --yes"),
+                                   ("Đăng ký trước (ds007216)", gates.PREDICTIONS_DS007216, gates.LOCK_DS007216,
+                                    "python main.py ds007216 preregister --yes"),
+                                   ("Đăng ký trước (L-FAME)", gates.PREDICTIONS_LFAME, gates.LOCK_LFAME,
+                                    "python main.py lfame preregister --yes"),
+                                   ("Đăng ký trước (Sleep-EDF)", gates.PREDICTIONS_SLEEPEDF, gates.LOCK_SLEEPEDF,
+                                    "python main.py sleepedf preregister --yes")):
         if os.path.isfile(lock):
             info = gates.read_lock(lock)
             try:
@@ -391,10 +422,9 @@ def cmd_realdata(args):
         paper_run(seed=args.seed, n_ppc=20 if args.fast else 200)
     elif step in ("fit", "groups", "boot", "check"):
         from model import realdata
-        kw = {"seed": args.seed, "fast": args.fast, "output_dir": out_dir}
+        kw = {"seed": args.seed, "fast": args.fast, "output_dir": out_dir, "force": args.force_gate}
         if step == "fit":
             kw["n_starts"] = args.n_starts
-            kw["force"] = args.force_gate          # fit past K2/K3 only for exploration (logged in fit_results.json)
         if step == "boot":
             kw["n_boot"] = args.n_boot
         realdata.run(step, **kw)
@@ -440,13 +470,115 @@ def cmd_osf3uszv(args):
         compare_run(out_dir or os.path.join(PROJECT_ROOT, "outputs", "paper", "comparison"), joint=args.joint, seed=args.seed)
     elif step in ("fit", "groups", "boot", "check"):
         from model import osf_pipeline
-        kw = {"seed": args.seed, "fast": args.fast, "output_dir": out_dir}
+        kw = {"seed": args.seed, "fast": args.fast, "output_dir": out_dir, "force": args.force_gate}
         if step == "fit":
             kw["n_starts"] = args.n_starts
-            kw["force"] = args.force_gate
         if step == "boot":
             kw["n_boot"] = args.n_boot
         osf_pipeline.run(step, **kw)
+    print("\n✔ Trạng thái cổng: python main.py gates")
+
+
+def _preregister(args, gate: str, pred: str, lock: str) -> None:
+    from eeg import gates
+    if not args.yes:
+        print(f"Khoá {os.path.basename(pred)} là không đảo ngược. Chạy lại với --yes để khoá.")
+        sys.exit(1)
+    try:
+        gates.require(gate, force=args.force_gate)
+    except gates.GateError as e:
+        print(f"[DỪNG] {e}")
+        sys.exit(1)
+    info = gates.lock_predictions(pred, lock)
+    print(f"Đã khoá {info['file']}\n  sha256: {info['sha256']}\n  lúc:    {info['locked_utc']}")
+
+
+# =============================================================================
+# Subcommand: ds007216  (third dataset: Kucyi lab EEG-fMRI with experience sampling, CC0)
+# =============================================================================
+def cmd_ds007216(args):
+    from eeg import gates
+    from eeg.loaders import ds007216 as DS
+    step, out_dir = args.step, args.out_dir
+    if step == "fetch":
+        DS.fetch(args.kind, args.subjects, dry_run=args.dry_run, force_gate=args.force_gate)
+        return
+    if step == "ratings":                                   # D0: func events + EEG markers, no EEG sample
+        _, summary = DS.decode_all()
+        DS.gate_D0(summary)
+    elif step == "design-crb":                              # D1
+        from model import ds007216_pipeline as P
+        P.design_crb(output_dir=out_dir)
+    elif step == "preregister":
+        _preregister(args, "D1", gates.PREDICTIONS_DS007216, gates.LOCK_DS007216)
+    elif step == "preprocess":
+        from eeg import ds007216_features
+        ds007216_features.run(args.subjects, seed=args.seed, n_jobs=args.n_jobs, do_ica=not args.no_ica)
+    elif step in ("fit", "groups", "boot", "check"):
+        from model import ds007216_pipeline as P
+        kw = {"seed": args.seed, "fast": args.fast, "output_dir": out_dir, "force": args.force_gate}
+        if step == "fit":
+            kw["n_starts"] = args.n_starts
+        if step == "boot":
+            kw["n_boot"] = args.n_boot
+        P.run(step, **kw)
+    elif step == "paper":                                   # figures, tables, summary.json (after D3)
+        from experiments.run_realdata import run as paper_run
+        paper_run(out_dir, n_ppc=20 if args.fast else 200, seed=args.seed, dataset="ds007216")
+    print("\n✔ Trạng thái cổng: python main.py gates")
+
+
+# =============================================================================
+# Subcommand: lfame  (fourth dataset: L-FAME, EEG part of M1 only)
+# =============================================================================
+def cmd_lfame(args):
+    from eeg import gates
+    from eeg.loaders import lfame as DS
+    step, out_dir = args.step, args.out_dir
+    if step == "fetch":
+        DS.fetch(args.kind, args.subjects, dry_run=args.dry_run, force_gate=args.force_gate)
+        return
+    if step == "blocks":                                    # L0: block markers in the .vmrk, no EEG sample
+        DS.gate_L0(DS.check_blocks())
+    elif step == "design-crb":                              # L1
+        from model import lfame_pipeline as P
+        P.design_crb(output_dir=out_dir)
+    elif step == "preregister":
+        _preregister(args, "L1", gates.PREDICTIONS_LFAME, gates.LOCK_LFAME)
+    elif step == "preprocess":
+        from eeg import lfame_features
+        lfame_features.run(args.subjects, seed=args.seed, n_jobs=args.n_jobs, do_ica=not args.no_ica)
+    elif step in ("fit", "boot"):
+        from model import lfame_pipeline as P
+        kw = {"seed": args.seed, "fast": args.fast, "output_dir": out_dir, "force": args.force_gate}
+        if step == "fit":
+            kw["n_starts"] = args.n_starts
+        if step == "boot":
+            kw["n_boot"] = args.n_boot
+        P.run(step, **kw)
+    print("\n✔ Trạng thái cổng: python main.py gates")
+
+
+# =============================================================================
+# Subcommand: sleepedf  (fifth dataset: ordering of the integration proxy across sleep stages)
+# =============================================================================
+def cmd_sleepedf(args):
+    from eeg import gates
+    from eeg.loaders import sleepedf as DS
+    step, out_dir = args.step, args.out_dir
+    if step == "fetch":
+        DS.fetch(args.kind, dry_run=args.dry_run, force_gate=args.force_gate)
+        return
+    if step == "hypnograms":                                # S0 + S1: hypnograms only
+        DS.gate_S0_S1(DS.decode_all())
+    elif step == "preregister":
+        _preregister(args, "S1", gates.PREDICTIONS_SLEEPEDF, gates.LOCK_SLEEPEDF)
+    elif step == "preprocess":
+        from eeg import sleepedf_features
+        sleepedf_features.run(seed=args.seed, n_jobs=args.n_jobs)
+    elif step == "analyze":
+        from model import sleepedf_analysis
+        sleepedf_analysis.run(output_dir=out_dir)
     print("\n✔ Trạng thái cổng: python main.py gates")
 
 
@@ -623,6 +755,40 @@ def build_parser():
     p_osf.add_argument("--no-ica", action="store_true", help="preprocess: bỏ ICA (thử nhanh)")
     p_osf.add_argument("--out-dir", type=str, default=None, help="Mặc định: outputs/results/osf3uszv")
     p_osf.set_defaults(func=cmd_osf3uszv)
+
+    def _add_common(pp, results: str):
+        pp.add_argument("--kind", choices=["meta", "eeg"], default="meta",
+                        help="fetch: meta = events/sidecar/hypnogram (truoc khi khoa), eeg = mau EEG (sau khi khoa)")
+        pp.add_argument("--dry-run", action="store_true", help="fetch: chi liet ke file va dung luong")
+        pp.add_argument("--subjects", nargs="*", default=None)
+        pp.add_argument("--yes", action="store_true", help="preregister: xac nhan khoa")
+        pp.add_argument("--force-gate", action="store_true")
+        pp.add_argument("--seed", type=int, default=42)
+        pp.add_argument("--fast", action="store_true")
+        pp.add_argument("--n-starts", type=int, default=None)
+        pp.add_argument("--n-boot", type=int, default=None)
+        pp.add_argument("--n-jobs", type=int, default=None)
+        pp.add_argument("--no-ica", action="store_true", help="preprocess: bo ICA (thu nhanh)")
+        pp.add_argument("--out-dir", type=str, default=None, help=f"Mac dinh: {results}")
+
+    p_k = sub.add_parser("ds007216", help="Bo thu ba ds007216 (Kucyi, EEG-fMRI + experience sampling), cong D0-D3: "
+                                          "fetch | ratings | design-crb | preregister | preprocess | fit | groups | boot | check | paper.")
+    p_k.add_argument("step", choices=["fetch", "ratings", "design-crb", "preregister", "preprocess", "fit", "groups",
+                                      "boot", "check", "paper"])
+    _add_common(p_k, "outputs/results/ds007216")
+    p_k.set_defaults(func=cmd_ds007216)
+
+    p_l = sub.add_parser("lfame", help="Bo thu tu L-FAME (thien tap trung, truoc/sau 6 tuan), phan EEG cua M1, cong L0-L2: "
+                                       "fetch | blocks | design-crb | preregister | preprocess | fit | boot.")
+    p_l.add_argument("step", choices=["fetch", "blocks", "design-crb", "preregister", "preprocess", "fit", "boot"])
+    _add_common(p_l, "outputs/results/lfame")
+    p_l.set_defaults(func=cmd_lfame)
+
+    p_s = sub.add_parser("sleepedf", help="Bo thu nam Sleep-EDF Expanded: thu tu LZc W > R > N3 (Bang 4 BQI), cong S0-S1: "
+                                          "fetch | hypnograms | preregister | preprocess | analyze.")
+    p_s.add_argument("step", choices=["fetch", "hypnograms", "preregister", "preprocess", "analyze"])
+    _add_common(p_s, "outputs/results/sleepedf")
+    p_s.set_defaults(func=cmd_sleepedf)
 
     p_dash = sub.add_parser("dashboard", help="Mở dashboard Streamlit (cần: pip install streamlit plotly).")
     p_dash.add_argument("--port", type=int, default=8501, help="Cổng HTTP (mặc định: 8501)")

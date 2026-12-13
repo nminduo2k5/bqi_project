@@ -7,9 +7,12 @@
 
 \textit{OSF 3uszv.} (i) The variant restricted to sessions with at most 20\,\% missing epochs retains no session: with a probe every 77~s and a response of 17~s on average, the epochs that overlap a probe window make up 28--39\,\% of every session; the robustness rule is applied to the six variants that run. (ii) $\kappa$ is estimated negative, and the profile interval of a parameter with a free sign is taken on the linear grid rather than the log grid used for the rates. (iii) Seventeen of the 58 sessions (all novices) were first preprocessed on a machine on which ICLabel could not be imported, so that the documented fallback heuristic rejected a median of 6 components instead of 2; they were reprocessed with ICLabel before any fit, and every number reported here uses the reprocessed features. (iv) Thirteen of 48 subjects were excluded from the meta-analysis by the non-finite-standard-error rule (11 with $\sPhi$ at zero). (v) The post-registration variant that masks the EEG before the first probe was added after Fig.~\ref{fig:sessions} had been examined; it is reported separately. The exploratory analyses (sleepiness as a covariate, depth of focus in place of confidence, within-session trends) are not reported.
 
+
+\textit{ds007216.} (i) The first fit failed gate D2 (Section~\ref{sec:caught}): the bootstrap RMSE of $\alpha$ was 4.27 times its Fisher SE, and the profiles of $\kinh$, $\kint$ and $\kd$ were jagged, with profile points up to 9 log-likelihood units above the reported maximum ($-12115.5$ against $-12124.5$). The cause was traced to the discretisation, not to the model or the data: on the 60-min gaps that join the runs, Van Loan's matrix exponential overflowed for rates above about 5~min$^{-1}$ and the likelihood was returned as $-\infty$. The step covariance of long steps is now computed from the stationary identity of Section~\ref{sec:model}; on ds001787 and OSF 3uszv, whose largest rate times step is 0.22--0.26, the log-likelihood changes by at most $2\times10^{-12}$. A safeguard was added at the same time: if a profile point exceeds the maximum by more than 0.5 units, the full fit is restarted from that point, at most three times. On the final run it did not trigger (gain $10^{-5}$). Fit, bootstrap and check were repeated from scratch; the failed run and its gate record are kept and reported. Data, features, retention, gate thresholds and hypotheses are unchanged. (ii) One run (sub-018, ses-002, run-001) cannot be read: its header declares 892,620 samples and the file holds 343,376. It was skipped with its ratings, and the session keeps its other two runs. (iii) The locked R2 control computes the observed information on data simulated from $\hat\thetav$. At $\hat\thetav$ the Hessian of the simulated data was not positive definite, so the control is evaluated at the simulated data's own maximum (ratios 0.95--1.03). (iv) The profiles of $\kd$ and $\kint$ do not fall by 1.92 units on the upper side (largest drop 1.42 for $\kd$), so no profile interval exists; R3 reports the point estimate with the Fisher and bootstrap errors. (v) The exploratory analyses listed in the preregistration (other experience-sampling items in place of attention, confidence as a weight, correlations of $\kinh$ with PHQ-9, RRS and MWD-S, the GradCPT runs, and a calibration of $y_A$ against the DMN BOLD signal, which would need its own preregistration) are not reported.
+
 \section{Posterior Predictive Checks of the Ratings}
 \label{app:ppc}
-Tables~\ref{tab:ppc1} and \ref{tab:ppc2} compare the observed frequency of each rating level with ratings simulated from $\hat\thetav$ on the real designs (200 replicates, session means added back, rounded and clipped to the scale). On ds001787 the Gaussian read-out reproduces the extreme levels but places too much mass at 0 and too little at $+1$. On OSF 3uszv the data are bimodal and the Gaussian read-out is not.
+Tables~\ref{tab:ppc1}--\ref{tab:ppc3} compare the observed frequency of each rating level with ratings simulated from $\hat\thetav$ on the real designs (200 replicates, session means added back, rounded and clipped to the scale). On ds001787 the Gaussian read-out reproduces the extreme levels but places too much mass at 0 and too little at $+1$. On OSF 3uszv the data are bimodal and the Gaussian read-out is not. On ds007216 the observed ratings pile up at the ``absorbed in thought'' end (levels 1--3: 59\,\% observed, 45\,\% simulated) and are rare in the middle (levels 4--6: 18\,\% observed, 40\,\% simulated); the simulated ratings are unimodal. The lag-1 autocorrelation of the ratings ($-0.023$ observed; band $-0.147$ to $0.015$) and the difference in rating SD between the two sessions ($0.078$; band $-0.179$ to $0.187$) are reproduced. As on the other datasets, the misfit concerns the shape of the rating distribution, which a Gaussian read-out cannot follow; the time structure that carries $\kinh$ is reproduced.
 
 \begin{table*}[t]
 \caption{\textbf{Posterior predictive check on ds001787 (22 sessions): frequency of each rating level in percent.}}
@@ -49,6 +52,22 @@ Simulated  & 6.9 & 7.0 & 6.9 & 6.6 & 6.0 & 5.4 & 20.8 & \\
 \end{tabular}
 \end{table*}
 
+\begin{table*}[t]
+\caption{\textbf{Posterior predictive check on ds007216 (45 sessions): frequency of each rating level in percent; 1 = absorbed in thought, 9 = attending to the outside world or the body.}}
+\label{tab:ppc3}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Level & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+Observed   & 19.7 & 21.2 & 18.4 & 6.2 & 6.8 & 4.5 & 9.1 & 7.2 & 6.9 \\
+Simulated  & 18.0 & 12.0 & 14.6 & 15.4 & 13.7 & 10.7 & 7.3 & 4.4 & 3.9 \\
+95\,\% band & 15.5--20.7 & 9.8--14.1 & 12.0--17.2 & 12.7--18.0 & 11.6--16.2 & 8.4--12.9 & 5.7--9.1 & 3.1--5.9 & 2.7--5.3 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \section{Reproduction}
 \label{app:repro}
 Each dataset runs in gate order; every step refuses to start until the previous gate has passed, and the long steps keep checkpoints:
@@ -59,6 +78,12 @@ python main.py realdata ratings | design-crb\\
 python main.py osf3uszv fetch | ratings | design-crb\\
 \hspace*{1.5em}| preregister | preprocess | fit | boot\\
 \hspace*{1.5em}| check | paper | compare\\
+python main.py ds007216 fetch | ratings | design-crb\\
+\hspace*{1.5em}| preregister -{}-yes\\
+python main.py ds007216 fetch -{}-kind eeg\\
+python main.py ds007216 preprocess | fit | boot\\
+\hspace*{1.5em}| check | paper\\
+python experiments/compare\_realdata.py\\
 python experiments/eeg\_paper\_figs.py
 \end{flushleft}
-On a two-core laptop preprocessing takes about nine hours for ds001787 and 15 minutes per session for OSF 3uszv; the fit, bootstrap and check steps take a few hours and about two days respectively. The last command produces Figs.~\ref{fig:errors} and \ref{fig:sim}. The datasets are released under CC0 \cite{Delorme2024ds,RodriguezLarios2021}. The two preregistrations and their SHA-256 locks are in \texttt{preregistration/}; the gate records, configuration snapshots, raw results and every quoted number (\texttt{summary.json} and \texttt{comparison.json}) are in \texttt{outputs/}. The repository and a frozen archive with a DOI will be made public upon acceptance.
+The first \texttt{fetch} of ds007216 downloads only the event files and sidecars (about 5~MB), which is all that gates D0 and D1 need; the EEG (3.6~GB) is downloaded by the second \texttt{fetch}, which refuses to start without a valid lock. On a two-core laptop preprocessing takes about nine hours for ds001787 and 15 minutes per session for OSF 3uszv and ds007216; the fit, bootstrap and check steps take a few hours and about two days respectively on the first two datasets, and the bootstrap and check about three and twelve hours on ds007216. The last two commands produce the comparison table and Figs.~\ref{fig:errors} and \ref{fig:sim}. The datasets are released under CC0 \cite{Delorme2024ds,RodriguezLarios2021,Kucyi2026ds}. The three preregistrations, their SHA-256 locks and the record of deviations are in \texttt{preregistration/}; the gate records (including the failed first D2 of ds007216), configuration snapshots, raw results and every quoted number (\texttt{summary.json} and \texttt{comparison.json}) are in \texttt{outputs/}. The repository and a frozen archive with a DOI will be made public upon acceptance.

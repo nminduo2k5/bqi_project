@@ -1,6 +1,7 @@
 """
-The two real datasets side by side (Q1_pipeline.md Sec 16): ds001787 and OSF
-3uszv, each fitted on its own by model.realdata with its own preregistration.
+The real datasets side by side (Q1_pipeline.md Sec 16-17): ds001787, OSF
+3uszv and ds007216, each fitted on its own by model.realdata with its own
+preregistration.
 
     python main.py osf3uszv compare [--joint]
     python experiments/compare_realdata.py [--joint] [--out outputs/paper/comparison]
@@ -11,7 +12,8 @@ comparison.csv / comparison.json with
   - one column per dataset: sessions, probes, 1/k_inh and 1/k_d with profile
     intervals, alpha and beta also in rating-SD units (the two rating scales
     differ: -3..3 and -7..7), SNR, the error numbers, the hypothesis outcomes;
-  - the replication checks R1-R3 of predictions_osf3uszv.md Sec 2;
+  - the replication checks R1-R3 of predictions_osf3uszv.md Sec 2, and those of
+    predictions_ds007216.md Sec 2 (third dataset against the first two);
   - with --joint: the exploratory joint fit of both datasets with a
     dataset-specific k_inh and everything else shared, ratings in SD units.
 """
@@ -34,7 +36,8 @@ from model import realdata as R
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DEFAULT_OUT = os.path.join(ROOT, "outputs", "paper", "comparison")
 PAPER = {"ds001787": os.path.join(ROOT, "outputs", "paper", "realdata", "summary.json"),
-         "osf3uszv": os.path.join(ROOT, "outputs", "paper", "osf3uszv", "summary.json")}
+         "osf3uszv": os.path.join(ROOT, "outputs", "paper", "osf3uszv", "summary.json"),
+         "ds007216": os.path.join(ROOT, "outputs", "paper", "ds007216", "summary.json")}
 
 
 def _json(path):
@@ -45,6 +48,9 @@ def _json(path):
 def feature_sessions(dataset: str) -> list[dict]:
     if dataset == "ds001787":
         return R.load_feature_sessions(R.FEATURES, artifact_rule="locked")[0]
+    if dataset == "ds007216":
+        from model import ds007216_pipeline as KP
+        return R.load_feature_sessions(KP.FEATURES, artifact_rule=CFG.DS007216.artifact_rule, **KP.LOAD_KW)[0]
     from model import osf_pipeline as OP
     return R.load_feature_sessions(OP.FEATURES, artifact_rule=CFG.OSF.artifact_rule)[0]
 
@@ -70,6 +76,7 @@ def column(S: dict, sd_r: float | None) -> dict:
         "n_sessions_kept": S["data"]["n_kept"], "n_sessions_total": S["data"]["n_sessions_total"],
         "n_subjects_kept": S["data"]["n_subjects_kept"], "n_rated_probes": S["data"]["n_rated_probes_kept"],
         "kept_expert": S["data"]["kept"].get("expert"), "kept_novice": S["data"]["kept"].get("novice"),
+        "kept_by_group": S["data"]["kept"],
         "tau_inh_min": S["time_constants_min"]["1/k_inh"], "tau_inh_ci95_min": _ci(pk.get("time_constant_ci_min")),
         "tau_d_min": S["time_constants_min"]["1/k_d"], "tau_d_ci95_min": _ci(pd_.get("time_constant_ci_min")),
         "k_int": th["k_int"], "alpha": th["alpha"], "alpha_ci95": _ci(S["E_H3"]["ci95_fisher"]),
@@ -127,6 +134,28 @@ def replication_checks(c1: dict, c2: dict) -> dict:
                                                == np.sign(c2["H5_log_k_inh_expert_minus_novice"]))}}
 
 
+def replication_checks_third(c1: dict, c2: dict, c3: dict) -> dict:
+    """R1-R3 of predictions_ds007216.md: the third dataset (c3) against ds001787 (c1) and OSF 3uszv (c2)."""
+    ci3 = c3["tau_inh_ci95_min"]
+
+    def overlap(ci):
+        return bool(ci and ci3 and ci3[0] <= ci[1] and ci[0] <= ci3[1])
+
+    keys = ("obs_over_exp_k_inh_real", "obs_over_exp_sigma_A_real", "obs_over_exp_r_A_real")
+    r2_real = all(c3[k] is not None and c3[k] > 1.5 for k in keys)
+    r2_sim = c3["obs_over_exp_k_inh_sim"] is not None and 0.8 <= c3["obs_over_exp_k_inh_sim"] <= 1.25
+    return {"R1_tau_inh": {"ds007216_min": c3["tau_inh_min"], "ds007216_ci95": ci3,
+                           "ds001787_ci95": c1["tau_inh_ci95_min"], "osf_ci95": c2["tau_inh_ci95_min"],
+                           "overlaps_ds001787": overlap(c1["tau_inh_ci95_min"]),
+                           "overlaps_osf": overlap(c2["tau_inh_ci95_min"]),
+                           "ratio_point_estimates_over_ds001787": c3["tau_inh_min"] / c1["tau_inh_min"],
+                           "ratio_point_estimates_over_osf": c3["tau_inh_min"] / c2["tau_inh_min"]},
+            "R2_misspecification": {"ds007216_obs_over_exp": {k: c3[k] for k in keys + ("obs_over_exp_k_inh_sim",)},
+                                    "replicated": bool(r2_real and r2_sim)},
+            "R3_tau_d": {"ds007216_min": c3["tau_d_min"], "ds007216_profile_ci95": c3["tau_d_ci95_min"],
+                         "ds001787_min": c1["tau_d_min"], "osf_min": c2["tau_d_min"]}}
+
+
 def joint_fit(sess1: list[dict], sess2: list[dict], start: DeviationDMN, seed: int = CFG.SEED,
               verbose: bool = True) -> dict:
     """Exploratory: both datasets together, ratings rescaled to SD units, one
@@ -163,8 +192,10 @@ def run(out: str = DEFAULT_OUT, joint: bool = False, seed: int = CFG.SEED, verbo
         sessions[name] = feature_sessions(name)
         cols[name] = column(_json(path), rating_sd(sessions[name]))
     res = {"datasets": cols}
-    if len(cols) == 2:
+    if "ds001787" in cols and "osf3uszv" in cols:
         res["replication"] = replication_checks(cols["ds001787"], cols["osf3uszv"])
+        if "ds007216" in cols:
+            res["replication_ds007216"] = replication_checks_third(cols["ds001787"], cols["osf3uszv"], cols["ds007216"])
         if joint:
             start = DeviationDMN(**_json(PAPER["osf3uszv"])["theta_hat"])
             res["joint_fit"] = joint_fit(sessions["ds001787"], sessions["osf3uszv"], start, seed, verbose)
@@ -176,14 +207,15 @@ def run(out: str = DEFAULT_OUT, joint: bool = False, seed: int = CFG.SEED, verbo
     if verbose:
         with pd.option_context("display.max_rows", 200, "display.width", 160):
             print(df)
-        if "replication" in res:
-            print(json.dumps(res["replication"], indent=1, default=float))
+        for key in ("replication", "replication_ds007216"):
+            if key in res:
+                print(json.dumps(res[key], indent=1, default=float))
         print(f"-> {out}")
     return res
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="ds001787 vs OSF 3uszv: comparison table, replication checks, joint fit.")
+    p = argparse.ArgumentParser(description="ds001787, OSF 3uszv, ds007216: comparison table, replication checks, joint fit.")
     p.add_argument("--out", default=DEFAULT_OUT)
     p.add_argument("--joint", action="store_true", help="also the exploratory joint fit (slow)")
     p.add_argument("--seed", type=int, default=42)

@@ -105,6 +105,12 @@ J.~Rodriguez-Larios, E.~A. {Bracho Montes de Oca}, and K.~Alaerts, ``The {EEG}
   no. 118669, {doi}: 10.1016/j.neuroimage.2021.118669. Data: Open Science
   Framework, \url{https://osf.io/3uszv/}.
 
+\bibitem{Kucyi2026ds}
+A.~Kucyi, L.~Shareef-Trudeau, D.~Braun, H.~Peng, T.~Bounyarith, and J.~Z. Li,
+  ``A multi-session simultaneous {EEG}-{fMRI} dataset with online experience
+  sampling (version 1.0.0),'' OpenNeuro data set ds007216, 2026, {doi}:
+  10.18112/openneuro.ds007216.v1.0.0.
+
 \bibitem{White1982}
 H.~White, ``Maximum likelihood estimation of misspecified models,''
   \emph{Econometrica}, vol.~50, no.~1, pp. 1--25, 1982, {doi}: 10.2307/1912526.
@@ -285,6 +291,12 @@ C.~R. Harris \emph{et~al.}, ``Array programming with {NumPy},'' \emph{Nature},
 P.~Virtanen \emph{et~al.}, ``{SciPy} 1.0: Fundamental algorithms for scientific
   computing in {P}ython,'' \emph{Nat. Methods}, vol.~17, no.~3, pp. 261--272,
   2020, {doi}: 10.1038/s41592-019-0686-2.
+
+\bibitem{Benedek2014}
+M.~Benedek, R.~J. Schickel, E.~Jauk, A.~Fink, and A.~C. Neubauer, ``Alpha power
+  increases in right parietal cortex reflects focused internal attention,''
+  \emph{Neuropsychologia}, vol.~56, pp. 393--400, 2014, {doi}:
+  10.1016/j.neuropsychologia.2014.02.010.
 
 \bibitem{Ros2020}
 T.~Ros \emph{et~al.}, ``Consensus on the reporting and experimental design of

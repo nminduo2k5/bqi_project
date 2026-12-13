@@ -1,0 +1,20 @@
+{
+  "made": [
+    "fig13_ds007216_session",
+    "fig14_ds007216_profiles",
+    "table14_errors_ds007216",
+    "table15_loso_ds007216",
+    "tableK1_sensitivity_ds007216",
+    "tableK2_ppc_levels_ds007216",
+    "summary"
+  ],
+  "skipped": [],
+  "seed": 42,
+  "n_ppc": 200,
+  "gates": {
+    "D0": true,
+    "D1": true,
+    "D2": true,
+    "D3": true
+  }
+}

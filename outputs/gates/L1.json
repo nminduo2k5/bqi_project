@@ -1,0 +1,16 @@
+{
+  "gate": "L1",
+  "description": "Xác định cấu trúc phần EEG của M1 trên khối thật của L-FAME + CRB dự đoán",
+  "passed": true,
+  "time_utc": "2026-11-30T01:58:21+00:00",
+  "details": {
+    "n_pre": 74,
+    "n_completers": 44,
+    "crb_k_inh_med_pre": {
+      "nominal_5min": 0.13560041910764378,
+      "ds001787_0.76min": 0.1697606721973044,
+      "osf3uszv_7.1min": 0.13808861551830104
+    },
+    "predictions_locked": false
+  }
+}

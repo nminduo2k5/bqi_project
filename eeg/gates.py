@@ -36,13 +36,32 @@ GATES = {
     "F1": "X\u00e1c \u0111\u1ecbnh c\u1ea5u tr\u00fac M1-dev tr\u00ean l\u1ecbch probe th\u1eadt c\u1ee7a OSF 3uszv (Rothenberg) + CRB d\u1ef1 \u0111o\u00e1n",
     "F2": "X\u00e1c \u0111\u1ecbnh th\u1ef1c h\u00e0nh tr\u00ean OSF 3uszv: RMSE bootstrap / SE trong [0.5, 2]",
     "F3": "\u0110\u1ee7 t\u1ed1t \u0111\u1ec3 di\u1ec5n gi\u1ea3i (OSF 3uszv): ph\u1ea7n d\u01b0 tr\u1eafng, LOSO, ph\u00e2n t\u00edch nh\u1ea1y \u0111\u00e3 ch\u1ea1y",
+    # Third dataset (Q1_pipeline.md v2.5, ds007216, EEG-fMRI with experience sampling)
+    "D0": "Giải mã rating ds007216 từ func events + khớp mốc S 1 trong EEG",
+    "D1": "Xác định cấu trúc M1-dev trên lịch probe thật của ds007216 (Rothenberg) + CRB dự đoán",
+    "D2": "Xác định thực hành trên ds007216: RMSE bootstrap / SE trong [0.5, 2]",
+    "D3": "Đủ tốt để diễn giải (ds007216): phần dư trắng, LOSO, phân tích nhạy đã chạy",
+    # Fourth dataset (L-FAME, EEG only)
+    "L0": "L-FAME: đủ mốc khối (restCE01, slMedita, restCE02) trong file vmrk",
+    "L1": "Xác định cấu trúc phần EEG của M1 trên khối thật của L-FAME + CRB dự đoán",
+    "L2": "Xác định thực hành trên L-FAME: RMSE bootstrap / SE trong [0.5, 2]",
+    # Fifth dataset (Sleep-EDF, ordering of the integration proxy)
+    "S0": "Sleep-EDF: hypnogram giải mã được, >= 90 % cửa sổ phân tích có nhãn",
+    "S1": "Sleep-EDF: đủ người có >= 10 epoch ở W, R, N3 + phân tích công suất",
 }
 REQUIRES = {"G1": ["G0"], "G2": ["G1"], "G3": ["G0"], "M1": ["M0"], "M2": ["M1"],
-            "E1": ["E0"], "E2": ["E1"], "E3": ["E2"], "F1": ["F0"], "F2": ["F1"], "F3": ["F2"]}
+            "E1": ["E0"], "E2": ["E1"], "E3": ["E2"], "F1": ["F0"], "F2": ["F1"], "F3": ["F2"],
+            "D1": ["D0"], "D2": ["D1"], "D3": ["D2"], "L1": ["L0"], "L2": ["L1"], "S1": ["S0"]}
 PREDICTIONS_REALDATA = os.path.join(PREREG_DIR, "predictions_realdata.md")
 LOCK_REALDATA = os.path.join(PREREG_DIR, "predictions_realdata.lock")
 PREDICTIONS_OSF = os.path.join(PREREG_DIR, "predictions_osf3uszv.md")
 LOCK_OSF = os.path.join(PREREG_DIR, "predictions_osf3uszv.lock")
+PREDICTIONS_DS007216 = os.path.join(PREREG_DIR, "predictions_ds007216.md")
+LOCK_DS007216 = os.path.join(PREREG_DIR, "predictions_ds007216.lock")
+PREDICTIONS_LFAME = os.path.join(PREREG_DIR, "predictions_lfame.md")
+LOCK_LFAME = os.path.join(PREREG_DIR, "predictions_lfame.lock")
+PREDICTIONS_SLEEPEDF = os.path.join(PREREG_DIR, "predictions_sleepedf.md")
+LOCK_SLEEPEDF = os.path.join(PREREG_DIR, "predictions_sleepedf.lock")
 
 
 class GateError(RuntimeError):

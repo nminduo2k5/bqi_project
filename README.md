@@ -48,7 +48,7 @@ bảng số liệu nào của bài gốc**: mọi kết quả là thí nghiệm 
 | Tóm tắt 1 trang: bộ thứ hai OSF 3uszv (mục 4.8) và đề xuất tách bài | [`outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md`](outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md) |
 | **Bài 2** (bản nháp IEEE Access, 18 trang): kiểm định đăng ký trước trên hai bộ EEG | [`ACCESS_latex_template_20260513/access.pdf`](ACCESS_latex_template_20260513/access.pdf) (tiếng Anh, nguồn `access.tex`) · [`access_vi.pdf`](ACCESS_latex_template_20260513/access_vi.pdf) (tiếng Việt, nguồn `access_vi.tex`) |
 
-Trạng thái: mô phỏng (cổng M0–M2), ds001787 (E0–E3) và OSF 3uszv (F0–F3) đều xong và đã viết vào bài; 114 test qua. Chưa làm: preprint của mô hình gốc (cần DOI để trích dẫn), tổng hợp FPGA.
+Trạng thái: mô phỏng (cổng M0–M2), ds001787 (E0–E3) và OSF 3uszv (F0–F3) đều xong và đã viết vào bài; 114 test qua. Ba bộ bổ sung (ds007216, L-FAME, Sleep-EDF; 30/11/2026): mã và 15 test mới xong, cổng trước khi khoá PASS, chờ duyệt đăng ký trước rồi mới tải EEG. Chưa làm: preprint của mô hình gốc (cần DOI để trích dẫn), tổng hợp FPGA.
 
 ### Câu hỏi
 
@@ -145,6 +145,25 @@ python main.py osf3uszv preregister --yes   # đã khoá
 python main.py osf3uszv preprocess     # 58 phiên (đọc 1/4 dòng lặp → 512 Hz, hạ 256 Hz, ICA + ICLabel, đặc trưng)
 python main.py osf3uszv fit | boot | check | paper   # F2, F3 → outputs/results/osf3uszv, outputs/paper/osf3uszv
 python main.py osf3uszv compare        # hai bộ cạnh nhau, kiểm tra lặp lại R1–R3 → outputs/paper/comparison/
+```
+
+### Ba bộ dữ liệu bổ sung ([`Q1_pipeline.md`](Q1_pipeline.md) §17, v2.5) — các cổng trước khi khoá PASS, chưa khoá, chưa tải EEG (30/11/2026)
+
+Thầy yêu cầu thêm thực nghiệm. PhysioNet không có bộ EEG thiền có tự chấm, nên dùng một bộ ngủ của PhysioNet để kiểm đại diện Φ và hai bộ khác cho M1:
+
+| Bộ | Kiểm điều gì | Cổng đã qua | Đăng ký trước | EEG |
+|---|---|---|---|---|
+| ds007216 (Kucyi, EEG–fMRI + experience sampling, CC0) | M1 đủ 10 tham số trên bộ thứ ba; k_inh ổn định giữa hai buổi quét | D0 ✅ 97,2 % mốc khớp; D1 ✅ CRB(k_inh) 10 % | [`predictions_ds007216.md`](preregistration/predictions_ds007216.md) | 3,56 GB |
+| L-FAME (thiền tập trung trước/sau 6 tuần, CC BY-NC) | phần EEG của M1: k_inh khi thiền > khi nghỉ (BQI pt. 51), sau tập > trước tập (T5) | L0 ✅ 118/118 phiên; L1 ✅ CRB(k_inh) 13,6 % | [`predictions_lfame.md`](preregistration/predictions_lfame.md) | 13,7 GB |
+| Sleep-EDF Expanded (PhysioNet) | LZc tỉnh > REM > N3 như PCI ở Bảng 4 BQI, thô và khử phổ | S0 ✅ 78 đêm; S1 ✅ 60 người đủ W/R/N3 | [`predictions_sleepedf.md`](preregistration/predictions_sleepedf.md) | ≈ 3,6 GB |
+
+```bash
+python main.py ds007216 fetch | ratings | design-crb     # metadata, D0, D1 (đã chạy)
+python main.py ds007216 preregister --yes               # sau khi duyệt bản đăng ký trước
+python main.py ds007216 fetch --kind eeg && python main.py ds007216 preprocess
+python main.py ds007216 fit | boot | check              # D2, D3 → outputs/results/ds007216
+python main.py lfame fetch | blocks | design-crb        # L0, L1 (đã chạy); rồi preregister, fetch --kind eeg, preprocess, fit, boot
+python main.py sleepedf fetch | hypnograms              # S0, S1 (đã chạy); rồi preregister, fetch --kind eeg, preprocess, analyze
 ```
 
 ### Hướng tiếp theo: "neural design" — mạch neural dấu chấm tĩnh + VHDL ([`hw/README.md`](hw/README.md))

@@ -29,7 +29,7 @@ def _pack(model: StateSpaceDMN, names) -> np.ndarray:
 
 def _unpack(theta: np.ndarray, names, base: StateSpaceDMN) -> StateSpaceDMN:
     pos = type(base).POSITIVE
-    kw = {k: float(np.exp(v)) if k in pos else float(v) for k, v in zip(names, theta)}
+    kw = {k: math.exp(float(v)) if k in pos else float(v) for k, v in zip(names, theta)}
     return base.with_params(**kw)
 
 
@@ -389,7 +389,7 @@ def fit(sessions: list[dict], dt: float, init: StateSpaceDMN | None = None, name
     def nll(theta):
         try:
             v = -loglik(_unpack(theta, names, base), sessions, dt)
-        except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+        except (np.linalg.LinAlgError, ValueError, FloatingPointError, OverflowError):
             return 1e12
         return v if np.isfinite(v) else 1e12
 
@@ -405,7 +405,7 @@ def fit(sessions: list[dict], dt: float, init: StateSpaceDMN | None = None, name
 
 
 def profile_likelihood(sessions: list[dict], dt: float, fit_result: dict, param: str, grid: np.ndarray,
-                       n_starts: int = 1, label: str | None = None, ckpt=None) -> np.ndarray:
+                       n_starts: int = 1, label: str | None = None, ckpt=None, return_fits: bool = False):
     """Profile log-likelihood of `param` over `grid` (other free parameters refit).
     A flat profile (drop < 1.92 = chi2(1)/2 at 95% across the grid) means the
     parameter is not identifiable from these data. `label`/`ckpt` as in `fit`,
@@ -417,5 +417,5 @@ def profile_likelihood(sessions: list[dict], dt: float, fit_result: dict, param:
         sub = f"{label} {j + 1}/{len(grid)}" if label else None
         r = fit(sessions, dt, init=model, names=others, fixed={param: float(g)}, n_starts=n_starts, rng=0,
                 loglik=fit_result.get("loglik_fn"), label=sub, ckpt=ckpt)
-        out.append(r["loglik"])
-    return np.array(out)
+        out.append(r if return_fits else r["loglik"])
+    return out if return_fits else np.array(out)

@@ -270,3 +270,11 @@ def test_fit_boot_check_pipeline_on_synthetic(tmp_path, monkeypatch):
                        sensitivity_loaders={"v1": lambda: sessions[:3], "v2": lambda: sessions[1:]})
     assert "loso" in cr and cr["loso"]["n_probes"] > 0 and "a_M1_vs_N2" in cr["loso"]["delta_lpd"]
     assert cr["residuals"]["ljung_box_p_A_median"] > 0.01
+    # failed E2 blocks run_check by default, but force=True overrides and logs
+    gates.record("E2", False, {})
+    with pytest.raises(gates.GateError):
+        RDM.run_check(seed=0, fast=True, output_dir=out, sessions=sessions, verbose=False,
+                      sensitivity_loaders={"v1": lambda: sessions[:3]})
+    cr_forced = RDM.run_check(seed=0, fast=True, output_dir=out, sessions=sessions, verbose=False,
+                              sensitivity_loaders={"v1": lambda: sessions[:3]}, force=True)
+    assert "loso" in cr_forced and (tmp_path / "gates" / "overrides.log").is_file()

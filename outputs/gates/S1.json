@@ -1,0 +1,43 @@
+{
+  "gate": "S1",
+  "description": "Sleep-EDF: đủ người có >= 10 epoch ở W, R, N3 + phân tích công suất",
+  "passed": true,
+  "time_utc": "2026-11-30T01:57:21+00:00",
+  "details": {
+    "n_recordings": 78,
+    "n_decoded": 78,
+    "scored_frac_min": 0.977997799779978,
+    "scored_frac_median": 1.0,
+    "n_scored_ge_90pct": 78,
+    "epochs_per_stage_median": {
+      "W": 273.5,
+      "N1": 113.5,
+      "N2": 466.0,
+      "N3": 51.5,
+      "R": 162.0
+    },
+    "n_eligible_W_R_N3": 60,
+    "excluded_few_N3": [
+      10,
+      20,
+      32,
+      33,
+      34,
+      40,
+      46,
+      50,
+      51,
+      54,
+      57,
+      64,
+      71,
+      72,
+      73,
+      74,
+      75,
+      77
+    ],
+    "excluded_few_R": [],
+    "mde_dz_80pct": 0.36147844564602555
+  }
+}
