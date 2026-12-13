@@ -12,7 +12,7 @@ BQI holds that cognition consists of three operations: the brain encodes its sta
   \mathrm{Perception}(t)=\Phi_D\bigl(\Sigma(\Phi_E(B(t),C(t)),\,\mathcal S)\bigr)
   \label{eq:bqi-perception}
 \end{equation}
-\cite[eq.~(13)]{BQI}, where $\Sigma$ is implemented as scaled dot-product attention, $\Sigma(Q,K,V)=\mathrm{softmax}\bigl(QK^\top/\sqrt{d_k}\bigr)V$ \cite[Sec.~3.3, eq.~(16)]{BQI}. The brain accesses only the subspace $\mathcal H_{\mathcal B}$ onto which the projection $P_{\mathcal B}$ maps, and the information lost is
+\cite[eq.~(13)]{BQI}, where $\Sigma$ is implemented as scaled dot-product attention, $\Sigma(Q,K,V)=\mathrm{softmax}\bigl(QK^\top/\sqrt{d_k}\bigr)V$ \cite{Vaswani2017}, \cite[Sec.~3.3, eq.~(16)]{BQI}. The brain accesses only the subspace $\mathcal H_{\mathcal B}$ onto which the projection $P_{\mathcal B}$ maps, and the information lost is
 \begin{equation}
   \begin{split}
   I_{\mathrm{lost}}&\triangleq\|\psi_{\mathrm{world}}\|^2-\|P_{\mathcal B}\psi_{\mathrm{world}}\|^2\\
@@ -20,7 +20,7 @@ BQI holds that cognition consists of three operations: the brain encodes its sta
   \end{split}
   \label{eq:bqi-loss}
 \end{equation}
-\cite[eq.~(14)]{BQI}. Meditation is cast as an expansion of the accessible subspace: if it raises the rank of $P_{\mathcal B}$, $I_{\mathrm{lost}}$ decreases monotonically \cite[Corollary~3.1, eq.~(15)]{BQI}. Within the brain, beliefs are updated by Bayesian predictive coding: for observations $o$ and latent causes $s$, the brain maintains an approximate posterior $q(s;\mu)$ and minimises the variational free energy
+\cite[eq.~(14)]{BQI}. Meditation is cast as an expansion of the accessible subspace: if it raises the rank of $P_{\mathcal B}$, $I_{\mathrm{lost}}$ decreases monotonically \cite[Corollary~3.1, eq.~(15)]{BQI}. Within the brain, beliefs are updated by Bayesian predictive coding \cite{RaoBallard1999,Friston2010}: for observations $o$ and latent causes $s$, the brain maintains an approximate posterior $q(s;\mu)$ and minimises the variational free energy
 \begin{equation}
   \begin{split}
   \mathcal F(\mu)&\triangleq\KL\bigl[q(s;\mu)\,\|\,p(s\mid o)\bigr]-\ln p(o)\\
@@ -28,25 +28,25 @@ BQI holds that cognition consists of three operations: the brain encodes its sta
   \end{split}
   \label{eq:bqi-free-energy}
 \end{equation}
-that is, complexity minus accuracy \cite[Sec.~3.1, Definition~3.1, eq.~(3)]{BQI}, by the gradient descent $\dot\mu^{(l)}=-\nabla_{\mu^{(l)}}\mathcal F$ at each level $l$ of the hierarchy \cite[eq.~(7)]{BQI}. In BQI terms, the suppression of the DMN during meditation is the empirical signature of an expanded $P_{\mathcal B}$, and the resulting gain in integration and in the quality of conscious experience is what the meditation model of BQI quantifies \cite[Sec.~6.3, 7 and 11.1]{BQI}.
+that is, complexity minus accuracy \cite{Friston2010}, \cite[Sec.~3.1, Definition~3.1, eq.~(3)]{BQI}, by the gradient descent $\dot\mu^{(l)}=-\nabla_{\mu^{(l)}}\mathcal F$ at each level $l$ of the hierarchy \cite[eq.~(7)]{BQI}. In BQI terms, the suppression of the DMN during meditation is the empirical signature of an expanded $P_{\mathcal B}$, and the resulting gain in integration and in the quality of conscious experience is what the meditation model of BQI quantifies \cite[Sec.~6.3, 7 and 11.1]{BQI}.
 
 \subsection{Integration and Its Empirical Proxy}
 \label{sec:theory-phi}
-Following integrated information theory, BQI defines the system-level integrated information of a system $X$ of $n$ binary elements as
+Following integrated information theory \cite{Tononi2004,Oizumi2014,Tononi2016}, BQI defines the system-level integrated information of a system $X$ of $n$ binary elements as
 \begin{equation}
   \Phi(X)=\Phi(\mathcal C(X))=\sum_{\substack{M\subseteq X\\ \phi(M)>0}}\phi(M)\cdot\mathbf 1_{M\in\text{MIP-complex}},
   \label{eq:bqi-phi}
 \end{equation}
-where $\phi(M)$ is the intrinsic integrated information of a mechanism $M$, the minimum over its partitions \cite[eq.~(47)]{BQI}, and the sum is computed over the maximum irreducibility complex (MIP-complex) \cite[Sec.~6.1, eq.~(48)]{BQI}. Because computing $\Phi$ exactly requires evaluating $2^n-2$ partitions, so that exact computation is $\mathcal O(2^n)$ and the optimisation NP-hard \cite[Proposition~6.1]{BQI}, BQI adopts the perturbational complexity index as its empirical proxy,
+where $\phi(M)$ is the intrinsic integrated information of a mechanism $M$, the minimum over its partitions \cite[eq.~(47)]{BQI}, and the sum is computed over the maximum irreducibility complex (MIP-complex) \cite[Sec.~6.1, eq.~(48)]{BQI}. Because computing $\Phi$ exactly requires evaluating $2^n-2$ partitions, so that exact computation is $\mathcal O(2^n)$ and the optimisation NP-hard \cite[Proposition~6.1]{BQI}, BQI adopts the perturbational complexity index \cite{Casali2013} as its empirical proxy,
 \begin{equation}
   \PCI=\frac{K(s)}{L(s)},\qquad K(s)\approx\LZC(s)=\frac{|C(s)|\,\log_2|s|}{|s|},
   \label{eq:bqi-pci}
 \end{equation}
-where $s$ is the binary source matrix of the TMS-evoked EEG, $|s|=n_{\mathrm{channels}}\times n_{\mathrm{timepoints}}$, $C(s)$ is the Lempel--Ziv dictionary and $\LZC$ the Lempel--Ziv complexity \cite[Sec.~6.3, eq.~(49)]{BQI}. BQI reports a higher index in expert meditators than in alert wakefulness (0.623 against 0.567) and reads the combination of a higher index with a lower DMN activity as the signature of an expanded $P_{\mathcal B}$ \cite[Table~4 and Remark~6.1]{BQI}; it also notes that the index captures complexity rather than strict integration \cite[Sec.~11.3]{BQI}.
+where $s$ is the binary source matrix of the TMS-evoked EEG, $|s|=n_{\mathrm{channels}}\times n_{\mathrm{timepoints}}$, $C(s)$ is the Lempel--Ziv dictionary and $\LZC$ the Lempel--Ziv complexity \cite{LempelZiv1976}, \cite[Sec.~6.3, eq.~(49)]{BQI}. BQI reports a higher index in expert meditators than in alert wakefulness (0.623 against 0.567) and reads the combination of a higher index with a lower DMN activity as the signature of an expanded $P_{\mathcal B}$ \cite[Table~4 and Remark~6.1]{BQI}; it also notes that the index captures complexity rather than strict integration \cite[Sec.~11.3]{BQI}.
 
 \subsection{DMN Dynamics in Meditation}
 \label{sec:theory-dmn}
-BQI models the activity of the DMN, whose core hubs are mPFC, PCC, IPL and MTL, as a decay with a state-dependent suppression rate plus a Gaussian-process fluctuation,
+BQI models the activity of the DMN, whose core hubs are mPFC, PCC, IPL and MTL \cite{Raichle2001,Buckner2008}, as a decay with a state-dependent suppression rate plus a Gaussian-process fluctuation,
 \begin{equation}
   \begin{gathered}
   \ADMN(t)=A_0\,e^{-\lambda(t)\,t}+\xi(t),\\
@@ -54,12 +54,12 @@ BQI models the activity of the DMN, whose core hubs are mPFC, PCC, IPL and MTL, 
   \end{gathered}
   \label{eq:bqi-dmn}
 \end{equation}
-where $\lambda(t)=\lambda_0+\Delta\lambda\cdot\mathbf 1_{[\text{task/meditation}]}$ is the state-dependent suppression rate and $k(t,t')$ is a Mat\'ern covariance kernel \cite[Sec.~7.1, eq.~(51)]{BQI}: meditation raises the suppression rate. The stochastic version of the BQI belief dynamics~\cite[eq.~(7)]{BQI} is the overdamped Langevin equation
+where $\lambda(t)=\lambda_0+\Delta\lambda\cdot\mathbf 1_{[\text{task/meditation}]}$ is the state-dependent suppression rate and $k(t,t')$ is a Mat\'ern covariance kernel \cite{Rasmussen2006}, \cite[Sec.~7.1, eq.~(51)]{BQI}: meditation raises the suppression rate. The stochastic version of the BQI belief dynamics~\cite[eq.~(7)]{BQI} is the overdamped Langevin equation \cite{Risken1996,Pavliotis2014}
 \begin{equation}
   \dd\mu_t=-\nabla_\mu\mathcal F(\mu_t)\,\dd t+\sqrt{2\beta_{\mathrm n}^{-1}}\,\dd W_t
   \label{eq:bqi-langevin}
 \end{equation}
-\cite[Sec.~12.2.1, eq.~(83)]{BQI}, where $W_t$ is a standard Wiener process and BQI writes the inverse temperature (neural noise level) as $\beta>0$; we write $\beta_{\mathrm n}$ to avoid a clash with the gain $\beta$ below. Its stationary density is the Gibbs (Boltzmann) measure $\rho^*(\mu)=Z^{-1}\exp(-\beta_{\mathrm n}\mathcal F(\mu))$ with partition function $Z=\int\exp(-\beta_{\mathrm n}\mathcal F(\mu))\dd\mu$ \cite[eq.~(85)]{BQI}; BQI interprets meditation as a reduction of the neural noise $\beta_{\mathrm n}^{-1}$ through the suppression of spontaneous DMN fluctuations \cite[Corollary~12.1]{BQI}. For a quadratic potential $\mathcal F(\mu)=\tfrac12\lambda\mu^2$ the dynamics~\eqref{eq:bqi-langevin} is an Ornstein--Uhlenbeck process, the case that BQI uses for the mean first-passage time to insight \cite[Sec.~12.2.2, eqs.~(86)--(87)]{BQI}.
+\cite[Sec.~12.2.1, eq.~(83)]{BQI}, where $W_t$ is a standard Wiener process and BQI writes the inverse temperature (neural noise level) as $\beta>0$; we write $\beta_{\mathrm n}$ to avoid a clash with the gain $\beta$ below. Its stationary density is the Gibbs (Boltzmann) measure $\rho^*(\mu)=Z^{-1}\exp(-\beta_{\mathrm n}\mathcal F(\mu))$ with partition function $Z=\int\exp(-\beta_{\mathrm n}\mathcal F(\mu))\dd\mu$ \cite[eq.~(85)]{BQI}; BQI interprets meditation as a reduction of the neural noise $\beta_{\mathrm n}^{-1}$ through the suppression of spontaneous DMN fluctuations \cite[Corollary~12.1]{BQI}. For a quadratic potential $\mathcal F(\mu)=\tfrac12\lambda\mu^2$ the dynamics~\eqref{eq:bqi-langevin} is an Ornstein--Uhlenbeck process \cite{UhlenbeckOrnstein1930,Pavliotis2014}, the case that BQI uses for the mean first-passage time to insight \cite[Sec.~12.2.2, eqs.~(86)--(87)]{BQI}.
 
 \subsection{The DMN--Integration--QoC System}
 \label{sec:theory-ode}
@@ -98,11 +98,11 @@ BQI turns the model into a closed-loop brain--computer interface, the Consciousn
   \QoC(t)=\alpha\,\Phi(t)-\beta\,\ADMN(t)+\gamma_0
   \label{eq:bqi-readout}
 \end{equation}
-\cite[Sec.~9.3, Alg.~2, line~21]{BQI}. The COM objective is $\max_{\{u_t\}}\QoC(T)=\max_{\{u_t\}}\alpha\Phi(T)-\beta\ADMN(T)$, subject to the DMN and integration dynamics \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-phi}, the stimulation bound $\|u_t\|\le\epsilon$ and $\ADMN(t),\Phi(t)\ge0$ \cite[Sec.~9.4, eqs.~(69)--(73)]{BQI}. The BQI--BCI control problem maximises the discounted QoC over a session, $\max_{\pi\in\Pi}\mathbb E_\pi\bigl[\int_0^T e^{-\rho t}\QoC(t)\dd t\bigr]$, and its Pontryagin solution is the bang-bang stimulation $u^*(t)=\epsilon\,\mathrm{sign}(\lambda_A(t))$, with $\lambda_A$ the co-state of $\ADMN$ \cite[Sec.~10.1, eqs.~(74)--(75)]{BQI}. BQI also models depression as a lowered $\kinh$ with a strongly raised $\ADMN$, and lists mindfulness and CBT as the interventions that raise $\kinh$ \cite[Table~10]{BQI}.
+\cite[Sec.~9.3, Alg.~2, line~21]{BQI}. The COM objective is $\max_{\{u_t\}}\QoC(T)=\max_{\{u_t\}}\alpha\Phi(T)-\beta\ADMN(T)$, subject to the DMN and integration dynamics \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-phi}, the stimulation bound $\|u_t\|\le\epsilon$ and $\ADMN(t),\Phi(t)\ge0$ \cite[Sec.~9.4, eqs.~(69)--(73)]{BQI}. The BQI--BCI control problem maximises the discounted QoC over a session, $\max_{\pi\in\Pi}\mathbb E_\pi\bigl[\int_0^T e^{-\rho t}\QoC(t)\dd t\bigr]$, and its solution by Pontryagin's maximum principle \cite{Pontryagin1962} is the bang-bang stimulation $u^*(t)=\epsilon\,\mathrm{sign}(\lambda_A(t))$, with $\lambda_A$ the co-state of $\ADMN$ \cite[Sec.~10.1, eqs.~(74)--(75)]{BQI}. BQI also models depression as a lowered $\kinh$ with a strongly raised $\ADMN$, and lists mindfulness and CBT as the interventions that raise $\kinh$ \cite[Table~10]{BQI}.
 
 \subsection{Fisher Information in BQI}
 \label{sec:theory-fisher}
-BQI equips the manifold of belief distributions with the Fisher information metric
+BQI equips the manifold of belief distributions with the Fisher information metric \cite{Rao1945,Amari1998}
 \begin{equation}
   g_{ij}(\theta)=\mathbb E_{p(\cdot;\theta)}\Bigl[\frac{\partial\ln p(x;\theta)}{\partial\theta^i}\,\frac{\partial\ln p(x;\theta)}{\partial\theta^j}\Bigr]
   \label{eq:bqi-fisher}

@@ -12,7 +12,7 @@ BQI cho rằng nhận thức gồm ba thao tác: bộ não mã hoá trạng thá
   \mathrm{Perception}(t)=\Phi_D\bigl(\Sigma(\Phi_E(B(t),C(t)),\,\mathcal S)\bigr)
   \label{eq:bqi-perception}
 \end{equation}
-\cite[pt.~(13)]{BQI}, trong đó $\Sigma$ được cài đặt bằng cơ chế chú ý tích vô hướng có chuẩn hoá, $\Sigma(Q,K,V)=\mathrm{softmax}\bigl(QK^\top/\sqrt{d_k}\bigr)V$ \cite[Mục~3.3, pt.~(16)]{BQI}. Bộ não chỉ truy cập được không gian con $\mathcal H_{\mathcal B}$ mà phép chiếu $P_{\mathcal B}$ chiếu lên, và lượng thông tin bị mất là
+\cite[pt.~(13)]{BQI}, trong đó $\Sigma$ được cài đặt bằng cơ chế chú ý tích vô hướng có chuẩn hoá, $\Sigma(Q,K,V)=\mathrm{softmax}\bigl(QK^\top/\sqrt{d_k}\bigr)V$ \cite{Vaswani2017}, \cite[Mục~3.3, pt.~(16)]{BQI}. Bộ não chỉ truy cập được không gian con $\mathcal H_{\mathcal B}$ mà phép chiếu $P_{\mathcal B}$ chiếu lên, và lượng thông tin bị mất là
 \begin{equation}
   \begin{split}
   I_{\mathrm{lost}}&\triangleq\|\psi_{\mathrm{world}}\|^2-\|P_{\mathcal B}\psi_{\mathrm{world}}\|^2\\
@@ -20,7 +20,7 @@ BQI cho rằng nhận thức gồm ba thao tác: bộ não mã hoá trạng thá
   \end{split}
   \label{eq:bqi-loss}
 \end{equation}
-\cite[pt.~(14)]{BQI}. Thiền được mô tả như sự mở rộng không gian con truy cập được: nếu nó làm tăng hạng của $P_{\mathcal B}$ thì $I_{\mathrm{lost}}$ giảm đơn điệu \cite[Hệ quả~3.1, pt.~(15)]{BQI}. Bên trong bộ não, niềm tin được cập nhật bằng mã hoá dự đoán Bayes: với quan sát $o$ và nguyên nhân ẩn $s$, bộ não duy trì một hậu nghiệm xấp xỉ $q(s;\mu)$ và cực tiểu hoá năng lượng tự do biến phân
+\cite[pt.~(14)]{BQI}. Thiền được mô tả như sự mở rộng không gian con truy cập được: nếu nó làm tăng hạng của $P_{\mathcal B}$ thì $I_{\mathrm{lost}}$ giảm đơn điệu \cite[Hệ quả~3.1, pt.~(15)]{BQI}. Bên trong bộ não, niềm tin được cập nhật bằng mã hoá dự đoán Bayes \cite{RaoBallard1999,Friston2010}: với quan sát $o$ và nguyên nhân ẩn $s$, bộ não duy trì một hậu nghiệm xấp xỉ $q(s;\mu)$ và cực tiểu hoá năng lượng tự do biến phân
 \begin{equation}
   \begin{split}
   \mathcal F(\mu)&\triangleq\KL\bigl[q(s;\mu)\,\|\,p(s\mid o)\bigr]-\ln p(o)\\
@@ -28,25 +28,25 @@ BQI cho rằng nhận thức gồm ba thao tác: bộ não mã hoá trạng thá
   \end{split}
   \label{eq:bqi-free-energy}
 \end{equation}
-tức độ phức tạp trừ độ chính xác \cite[Mục~3.1, Định nghĩa~3.1, pt.~(3)]{BQI}, bằng phép hạ gradient $\dot\mu^{(l)}=-\nabla_{\mu^{(l)}}\mathcal F$ ở mỗi tầng $l$ của hệ thứ bậc \cite[pt.~(7)]{BQI}. Theo ngôn ngữ BQI, việc DMN bị ức chế khi thiền là dấu hiệu thực nghiệm của một $P_{\mathcal B}$ được mở rộng, và mức tăng về tích hợp và về chất lượng trải nghiệm có ý thức đi kèm là điều mà mô hình thiền của BQI định lượng \cite[Mục~6.3, 7 và 11.1]{BQI}.
+tức độ phức tạp trừ độ chính xác \cite{Friston2010}, \cite[Mục~3.1, Định nghĩa~3.1, pt.~(3)]{BQI}, bằng phép hạ gradient $\dot\mu^{(l)}=-\nabla_{\mu^{(l)}}\mathcal F$ ở mỗi tầng $l$ của hệ thứ bậc \cite[pt.~(7)]{BQI}. Theo ngôn ngữ BQI, việc DMN bị ức chế khi thiền là dấu hiệu thực nghiệm của một $P_{\mathcal B}$ được mở rộng, và mức tăng về tích hợp và về chất lượng trải nghiệm có ý thức đi kèm là điều mà mô hình thiền của BQI định lượng \cite[Mục~6.3, 7 và 11.1]{BQI}.
 
 \subsection{Tích hợp và đại diện thực nghiệm của nó}
 \label{sec:theory-phi}
-Theo lý thuyết thông tin tích hợp, BQI định nghĩa thông tin tích hợp ở mức hệ của một hệ $X$ gồm $n$ phần tử nhị phân là
+Theo lý thuyết thông tin tích hợp \cite{Tononi2004,Oizumi2014,Tononi2016}, BQI định nghĩa thông tin tích hợp ở mức hệ của một hệ $X$ gồm $n$ phần tử nhị phân là
 \begin{equation}
   \Phi(X)=\Phi(\mathcal C(X))=\sum_{\substack{M\subseteq X\\ \phi(M)>0}}\phi(M)\cdot\mathbf 1_{M\in\text{MIP-complex}},
   \label{eq:bqi-phi}
 \end{equation}
-trong đó $\phi(M)$ là thông tin tích hợp nội tại của cơ chế $M$, tức cực tiểu theo các phân hoạch của nó \cite[pt.~(47)]{BQI}, và tổng được tính trên phức hợp bất khả quy cực đại (MIP-complex) \cite[Mục~6.1, pt.~(48)]{BQI}. Vì tính $\Phi$ chính xác đòi hỏi duyệt $2^n-2$ cách phân hoạch, nên chi phí tính chính xác là $\mathcal O(2^n)$ và bài toán tối ưu là NP-khó \cite[Mệnh đề~6.1]{BQI}, BQI dùng chỉ số độ phức tạp nhiễu loạn làm đại diện thực nghiệm,
+trong đó $\phi(M)$ là thông tin tích hợp nội tại của cơ chế $M$, tức cực tiểu theo các phân hoạch của nó \cite[pt.~(47)]{BQI}, và tổng được tính trên phức hợp bất khả quy cực đại (MIP-complex) \cite[Mục~6.1, pt.~(48)]{BQI}. Vì tính $\Phi$ chính xác đòi hỏi duyệt $2^n-2$ cách phân hoạch, nên chi phí tính chính xác là $\mathcal O(2^n)$ và bài toán tối ưu là NP-khó \cite[Mệnh đề~6.1]{BQI}, BQI dùng chỉ số độ phức tạp nhiễu loạn \cite{Casali2013} làm đại diện thực nghiệm,
 \begin{equation}
   \PCI=\frac{K(s)}{L(s)},\qquad K(s)\approx\LZC(s)=\frac{|C(s)|\,\log_2|s|}{|s|},
   \label{eq:bqi-pci}
 \end{equation}
-trong đó $s$ là ma trận nguồn nhị phân của EEG gợi bởi kích thích từ xuyên sọ (TMS), $|s|=n_{\mathrm{channels}}\times n_{\mathrm{timepoints}}$, $C(s)$ là từ điển Lempel--Ziv và $\LZC$ là độ phức tạp Lempel--Ziv \cite[Mục~6.3, pt.~(49)]{BQI}. BQI báo cáo chỉ số này cao hơn ở người thiền lâu năm so với lúc tỉnh táo (0,623 so với 0,567) và đọc việc chỉ số cao hơn đi cùng hoạt động DMN thấp hơn là dấu hiệu của một $P_{\mathcal B}$ được mở rộng \cite[Bảng~4 và Nhận xét~6.1]{BQI}; BQI cũng lưu ý rằng chỉ số này nắm bắt độ phức tạp chứ không phải tích hợp theo nghĩa chặt \cite[Mục~11.3]{BQI}.
+trong đó $s$ là ma trận nguồn nhị phân của EEG gợi bởi kích thích từ xuyên sọ (TMS), $|s|=n_{\mathrm{channels}}\times n_{\mathrm{timepoints}}$, $C(s)$ là từ điển Lempel--Ziv và $\LZC$ là độ phức tạp Lempel--Ziv \cite{LempelZiv1976}, \cite[Mục~6.3, pt.~(49)]{BQI}. BQI báo cáo chỉ số này cao hơn ở người thiền lâu năm so với lúc tỉnh táo (0,623 so với 0,567) và đọc việc chỉ số cao hơn đi cùng hoạt động DMN thấp hơn là dấu hiệu của một $P_{\mathcal B}$ được mở rộng \cite[Bảng~4 và Nhận xét~6.1]{BQI}; BQI cũng lưu ý rằng chỉ số này nắm bắt độ phức tạp chứ không phải tích hợp theo nghĩa chặt \cite[Mục~11.3]{BQI}.
 
 \subsection{Động lực DMN khi thiền}
 \label{sec:theory-dmn}
-BQI mô hình hoá hoạt động của DMN, với các trung tâm chính mPFC, PCC, IPL và MTL, như một sự suy giảm với tốc độ ức chế phụ thuộc trạng thái cộng một dao động quá trình Gauss,
+BQI mô hình hoá hoạt động của DMN, với các trung tâm chính mPFC, PCC, IPL và MTL \cite{Raichle2001,Buckner2008}, như một sự suy giảm với tốc độ ức chế phụ thuộc trạng thái cộng một dao động quá trình Gauss,
 \begin{equation}
   \begin{gathered}
   \ADMN(t)=A_0\,e^{-\lambda(t)\,t}+\xi(t),\\
@@ -54,12 +54,12 @@ BQI mô hình hoá hoạt động của DMN, với các trung tâm chính mPFC, 
   \end{gathered}
   \label{eq:bqi-dmn}
 \end{equation}
-trong đó $\lambda(t)=\lambda_0+\Delta\lambda\cdot\mathbf 1_{[\text{task/meditation}]}$ là tốc độ ức chế phụ thuộc trạng thái và $k(t,t')$ là nhân hiệp phương sai Mat\'ern \cite[Mục~7.1, pt.~(51)]{BQI}: thiền làm tăng tốc độ ức chế. Dạng ngẫu nhiên của động lực niềm tin~\cite[pt.~(7)]{BQI} trong BQI là phương trình Langevin quá cản
+trong đó $\lambda(t)=\lambda_0+\Delta\lambda\cdot\mathbf 1_{[\text{task/meditation}]}$ là tốc độ ức chế phụ thuộc trạng thái và $k(t,t')$ là nhân hiệp phương sai Mat\'ern \cite{Rasmussen2006}, \cite[Mục~7.1, pt.~(51)]{BQI}: thiền làm tăng tốc độ ức chế. Dạng ngẫu nhiên của động lực niềm tin~\cite[pt.~(7)]{BQI} trong BQI là phương trình Langevin quá cản \cite{Risken1996,Pavliotis2014}
 \begin{equation}
   \dd\mu_t=-\nabla_\mu\mathcal F(\mu_t)\,\dd t+\sqrt{2\beta_{\mathrm n}^{-1}}\,\dd W_t
   \label{eq:bqi-langevin}
 \end{equation}
-\cite[Mục~12.2.1, pt.~(83)]{BQI}, trong đó $W_t$ là quá trình Wiener chuẩn và BQI viết nghịch đảo nhiệt độ (mức nhiễu thần kinh) là $\beta>0$; ở đây chúng tôi viết $\beta_{\mathrm n}$ để tránh trùng với hệ số $\beta$ ở dưới. Mật độ dừng của nó là độ đo Gibbs (Boltzmann) $\rho^*(\mu)=Z^{-1}\exp(-\beta_{\mathrm n}\mathcal F(\mu))$ với hàm phân hoạch $Z=\int\exp(-\beta_{\mathrm n}\mathcal F(\mu))\dd\mu$ \cite[pt.~(85)]{BQI}; BQI diễn giải thiền là sự giảm nhiễu thần kinh $\beta_{\mathrm n}^{-1}$ thông qua việc ức chế các dao động tự phát của DMN \cite[Hệ quả~12.1]{BQI}. Với thế bậc hai $\mathcal F(\mu)=\tfrac12\lambda\mu^2$, động lực~\eqref{eq:bqi-langevin} là một quá trình Ornstein--Uhlenbeck, trường hợp mà BQI dùng để tính thời gian vượt ngưỡng trung bình đến bừng hiểu (insight) \cite[Mục~12.2.2, pt.~(86)--(87)]{BQI}.
+\cite[Mục~12.2.1, pt.~(83)]{BQI}, trong đó $W_t$ là quá trình Wiener chuẩn và BQI viết nghịch đảo nhiệt độ (mức nhiễu thần kinh) là $\beta>0$; ở đây chúng tôi viết $\beta_{\mathrm n}$ để tránh trùng với hệ số $\beta$ ở dưới. Mật độ dừng của nó là độ đo Gibbs (Boltzmann) $\rho^*(\mu)=Z^{-1}\exp(-\beta_{\mathrm n}\mathcal F(\mu))$ với hàm phân hoạch $Z=\int\exp(-\beta_{\mathrm n}\mathcal F(\mu))\dd\mu$ \cite[pt.~(85)]{BQI}; BQI diễn giải thiền là sự giảm nhiễu thần kinh $\beta_{\mathrm n}^{-1}$ thông qua việc ức chế các dao động tự phát của DMN \cite[Hệ quả~12.1]{BQI}. Với thế bậc hai $\mathcal F(\mu)=\tfrac12\lambda\mu^2$, động lực~\eqref{eq:bqi-langevin} là một quá trình Ornstein--Uhlenbeck \cite{UhlenbeckOrnstein1930,Pavliotis2014}, trường hợp mà BQI dùng để tính thời gian vượt ngưỡng trung bình đến bừng hiểu (insight) \cite[Mục~12.2.2, pt.~(86)--(87)]{BQI}.
 
 \subsection{Hệ DMN--tích hợp--QoC}
 \label{sec:theory-ode}
@@ -98,11 +98,11 @@ BQI biến mô hình thành một giao diện não--máy vòng kín, Mô hình T
   \QoC(t)=\alpha\,\Phi(t)-\beta\,\ADMN(t)+\gamma_0
   \label{eq:bqi-readout}
 \end{equation}
-\cite[Mục~9.3, Thuật toán~2, dòng~21]{BQI}. Hàm mục tiêu COM là $\max_{\{u_t\}}\QoC(T)=\max_{\{u_t\}}\alpha\Phi(T)-\beta\ADMN(T)$, với ràng buộc là động lực DMN và tích hợp \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-phi}, cận kích thích $\|u_t\|\le\epsilon$ và $\ADMN(t),\Phi(t)\ge0$ \cite[Mục~9.4, pt.~(69)--(73)]{BQI}. Bài toán điều khiển BQI--BCI cực đại hoá QoC chiết khấu qua một phiên, $\max_{\pi\in\Pi}\mathbb E_\pi\bigl[\int_0^T e^{-\rho t}\QoC(t)\dd t\bigr]$, và nghiệm Pontryagin của nó là kích thích bang-bang $u^*(t)=\epsilon\,\mathrm{sign}(\lambda_A(t))$, với $\lambda_A$ là biến đồng trạng thái của $\ADMN$ \cite[Mục~10.1, pt.~(74)--(75)]{BQI}. BQI cũng mô hình hoá trầm cảm như $\kinh$ giảm và $\ADMN$ tăng mạnh, và nêu chánh niệm cùng CBT là các can thiệp làm tăng $\kinh$ \cite[Bảng~10]{BQI}.
+\cite[Mục~9.3, Thuật toán~2, dòng~21]{BQI}. Hàm mục tiêu COM là $\max_{\{u_t\}}\QoC(T)=\max_{\{u_t\}}\alpha\Phi(T)-\beta\ADMN(T)$, với ràng buộc là động lực DMN và tích hợp \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-phi}, cận kích thích $\|u_t\|\le\epsilon$ và $\ADMN(t),\Phi(t)\ge0$ \cite[Mục~9.4, pt.~(69)--(73)]{BQI}. Bài toán điều khiển BQI--BCI cực đại hoá QoC chiết khấu qua một phiên, $\max_{\pi\in\Pi}\mathbb E_\pi\bigl[\int_0^T e^{-\rho t}\QoC(t)\dd t\bigr]$, và nghiệm của nó theo nguyên lý cực đại Pontryagin \cite{Pontryagin1962} là kích thích bang-bang $u^*(t)=\epsilon\,\mathrm{sign}(\lambda_A(t))$, với $\lambda_A$ là biến đồng trạng thái của $\ADMN$ \cite[Mục~10.1, pt.~(74)--(75)]{BQI}. BQI cũng mô hình hoá trầm cảm như $\kinh$ giảm và $\ADMN$ tăng mạnh, và nêu chánh niệm cùng CBT là các can thiệp làm tăng $\kinh$ \cite[Bảng~10]{BQI}.
 
 \subsection{Thông tin Fisher trong BQI}
 \label{sec:theory-fisher}
-BQI trang bị cho đa tạp các phân phối niềm tin metric thông tin Fisher
+BQI trang bị cho đa tạp các phân phối niềm tin metric thông tin Fisher \cite{Rao1945,Amari1998}
 \begin{equation}
   g_{ij}(\theta)=\mathbb E_{p(\cdot;\theta)}\Bigl[\frac{\partial\ln p(x;\theta)}{\partial\theta^i}\,\frac{\partial\ln p(x;\theta)}{\partial\theta^j}\Bigr]
   \label{eq:bqi-fisher}

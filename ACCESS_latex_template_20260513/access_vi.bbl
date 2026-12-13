@@ -226,10 +226,77 @@ Y.~Weinstein, ``Mind-wandering, how do {I} measure thee with probes? {L}et me
   science,'' \emph{Science}, vol. 349, no. 6251, 2015, art. no. aac4716, {doi}:
   10.1126/science.aac4716.
 
+\bibitem{Vaswani2017}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez,
+  {\L}.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' in
+  \emph{Advances in Neural Information Processing Systems}, vol.~30, 2017, pp.
+  5998--6008.
+
+\bibitem{RaoBallard1999}
+R.~P.~N. Rao and D.~H. Ballard, ``Predictive coding in the visual cortex: A
+  functional interpretation of some extra-classical receptive-field effects,''
+  \emph{Nat. Neurosci.}, vol.~2, no.~1, pp. 79--87, 1999, {doi}: 10.1038/4580.
+
+\bibitem{Friston2010}
+K.~Friston, ``The free-energy principle: A unified brain theory?'' \emph{Nat.
+  Rev. Neurosci.}, vol.~11, no.~2, pp. 127--138, 2010, {doi}: 10.1038/nrn2787.
+
+\bibitem{Tononi2004}
+G.~Tononi, ``An information integration theory of consciousness,'' \emph{BMC
+  Neurosci.}, vol.~5, 2004, art. no. 42, {doi}: 10.1186/1471-2202-5-42.
+
+\bibitem{Oizumi2014}
+M.~Oizumi, L.~Albantakis, and G.~Tononi, ``From the phenomenology to the
+  mechanisms of consciousness: {I}ntegrated {I}nformation {T}heory 3.0,''
+  \emph{PLoS Comput. Biol.}, vol.~10, no.~5, 2014, art. no. e1003588, {doi}:
+  10.1371/journal.pcbi.1003588.
+
+\bibitem{Tononi2016}
+G.~Tononi, M.~Boly, M.~Massimini, and C.~Koch, ``Integrated information theory:
+  From consciousness to its physical substrate,'' \emph{Nat. Rev. Neurosci.},
+  vol.~17, no.~7, pp. 450--461, 2016, {doi}: 10.1038/nrn.2016.44.
+
+\bibitem{LempelZiv1976}
+A.~Lempel and J.~Ziv, ``On the complexity of finite sequences,'' \emph{IEEE
+  Trans. Inf. Theory}, vol.~22, no.~1, pp. 75--81, 1976, {doi}:
+  10.1109/TIT.1976.1055501.
+
+\bibitem{Buckner2008}
+R.~L. Buckner, J.~R. Andrews-Hanna, and D.~L. Schacter, ``The brain's default
+  network: Anatomy, function, and relevance to disease,'' \emph{Ann. New York
+  Acad. Sci.}, vol. 1124, no.~1, pp. 1--38, 2008, {doi}:
+  10.1196/annals.1440.011.
+
+\bibitem{Rasmussen2006}
+C.~E. Rasmussen and C.~K.~I. Williams, \emph{Gaussian Processes for Machine
+  Learning}.\hskip 1em plus 0.5em minus 0.4em\relax Cambridge, MA, USA: MIT
+  Press, 2006, {doi}: 10.7551/mitpress/3206.001.0001.
+
+\bibitem{Risken1996}
+H.~Risken, \emph{The {F}okker--{P}lanck Equation: Methods of Solution and
+  Applications}, 2nd~ed.\hskip 1em plus 0.5em minus 0.4em\relax Berlin,
+  Germany: Springer, 1996, {doi}: 10.1007/978-3-642-61544-3.
+
+\bibitem{Pavliotis2014}
+G.~A. Pavliotis, \emph{Stochastic Processes and Applications: Diffusion
+  Processes, the {F}okker--{P}lanck and {L}angevin Equations}.\hskip 1em plus
+  0.5em minus 0.4em\relax New York, NY, USA: Springer, 2014, {doi}:
+  10.1007/978-1-4939-1323-7.
+
 \bibitem{UhlenbeckOrnstein1930}
 G.~E. Uhlenbeck and L.~S. Ornstein, ``On the theory of the {B}rownian motion,''
   \emph{Phys. Rev.}, vol.~36, no.~5, pp. 823--841, 1930, {doi}:
   10.1103/PhysRev.36.823.
+
+\bibitem{Pontryagin1962}
+L.~S. Pontryagin, V.~G. Boltyanskii, R.~V. Gamkrelidze, and E.~F. Mishchenko,
+  \emph{The Mathematical Theory of Optimal Processes}.\hskip 1em plus 0.5em
+  minus 0.4em\relax New York, NY, USA: Interscience, 1962.
+
+\bibitem{Amari1998}
+S.-i. Amari, ``Natural gradient works efficiently in learning,'' \emph{Neural
+  Comput.}, vol.~10, no.~2, pp. 251--276, 1998, {doi}:
+  10.1162/089976698300017746.
 
 \bibitem{VanLoan1978}
 C.~F. Van~Loan, ``Computing integrals involving the matrix exponential,''
@@ -242,17 +309,40 @@ A.~Gramfort, M.~Luessi, E.~Larson, D.~A. Engemann, D.~Strohmeier, C.~Brodbeck,
   ``{MEG} and {EEG} data analysis with {MNE-Python},'' \emph{Front. Neurosci.},
   vol.~7, 2013, art. no. 267, {doi}: 10.3389/fnins.2013.00267.
 
+\bibitem{Perrin1989}
+F.~Perrin, J.~Pernier, O.~Bertrand, and J.~F. Echallier, ``Spherical splines
+  for scalp potential and current density mapping,'' \emph{Electroencephalogr.
+  Clin. Neurophysiol.}, vol.~72, no.~2, pp. 184--187, 1989, {doi}:
+  10.1016/0013-4694(89)90180-6.
+
 \bibitem{PionTonachini2019}
 L.~Pion-Tonachini, K.~Kreutz-Delgado, and S.~Makeig, ``{ICLabel}: An automated
   electroencephalographic independent component classifier, dataset, and
   website,'' \emph{NeuroImage}, vol. 198, pp. 181--197, 2019, {doi}:
   10.1016/j.neuroimage.2019.05.026.
 
+\bibitem{Lee1999}
+T.-W. Lee, M.~Girolami, and T.~J. Sejnowski, ``Independent component analysis
+  using an extended infomax algorithm for mixed subgaussian and supergaussian
+  sources,'' \emph{Neural Comput.}, vol.~11, no.~2, pp. 417--441, 1999, {doi}:
+  10.1162/089976699300016719.
+
 \bibitem{Ablin2018}
 P.~Ablin, J.-F. Cardoso, and A.~Gramfort, ``Faster independent component
   analysis by preconditioning with {H}essian approximations,'' \emph{IEEE
   Trans. Signal Process.}, vol.~66, no.~15, pp. 4040--4049, 2018, {doi}:
   10.1109/TSP.2018.2844203.
+
+\bibitem{Welch1967}
+P.~D. Welch, ``The use of fast {F}ourier transform for the estimation of power
+  spectra: A method based on time averaging over short, modified
+  periodograms,'' \emph{IEEE Trans. Audio Electroacoust.}, vol.~15, no.~2, pp.
+  70--73, 1967, {doi}: 10.1109/TAU.1967.1161901.
+
+\bibitem{PrichardTheiler1994}
+D.~Prichard and J.~Theiler, ``Generating surrogate data for time series with
+  several simultaneously measured variables,'' \emph{Phys. Rev. Lett.},
+  vol.~73, no.~7, pp. 951--954, 1994, {doi}: 10.1103/PhysRevLett.73.951.
 
 \bibitem{Byrd1995}
 R.~H. Byrd, P.~Lu, J.~Nocedal, and C.~Zhu, ``A limited memory algorithm for
@@ -267,6 +357,11 @@ B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}.\hskip
 A.~Vehtari, A.~Gelman, and J.~Gabry, ``Practical {B}ayesian model evaluation
   using leave-one-out cross-validation and {WAIC},'' \emph{Stat. Comput.},
   vol.~27, no.~5, pp. 1413--1432, 2017, {doi}: 10.1007/s11222-016-9696-4.
+
+\bibitem{Wilks1938}
+S.~S. Wilks, ``The large-sample distribution of the likelihood ratio for
+  testing composite hypotheses,'' \emph{Ann. Math. Statist.}, vol.~9, no.~1,
+  pp. 60--62, 1938, {doi}: 10.1214/aoms/1177732360.
 
 \bibitem{Viechtbauer2005}
 W.~Viechtbauer, ``Bias and efficiency of meta-analytic variance estimators in
