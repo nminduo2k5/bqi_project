@@ -3,7 +3,7 @@
 %% Số phương trình, mục, bảng và thuật toán trong \cite[...]{BQI} là số của bài đó.
 \section{Khung lý thuyết}
 \label{sec:theory}
-Nền tảng lý thuyết của nghiên cứu này là mô hình Bộ não như một giao diện truy vấn (BQI) của Vũ \cite{BQI}. Mục này trình bày các phần của BQI mà phân tích dựa vào, kèm số phương trình, mục, bảng và thuật toán của \cite{BQI}, dẫn ra từ đó mô hình không gian trạng thái ước lượng được M1, và liệt kê các dự đoán mà BQI đưa ra cho các đại lượng được ước lượng ở đây.
+Nền tảng lý thuyết của nghiên cứu này là mô hình Bộ não như một giao diện truy vấn (BQI) của Vũ \cite{BQI}. Mục này trình bày các phần của BQI mà phân tích dựa vào, kèm số phương trình, mục, bảng và thuật toán của \cite{BQI}, dẫn ra từ đó mô hình không gian trạng thái ước lượng được M1, lập luận rằng kiểm M1 trên EEG của từng phiên chính là kiểm BQI, và liệt kê các dự đoán mà BQI đưa ra cho các đại lượng được ước lượng ở đây.
 
 \subsection{Luận đề giao diện truy vấn}
 \label{sec:theory-bqi}
@@ -150,13 +150,39 @@ $\Amax$ & mức trần DMN & (53) & -- & cố định đơn vị của $A$ & kh�
 \end{tabular}
 \end{table*}
 
+\subsection{Vì sao kiểm trên EEG từng phiên là kiểm BQI}
+\label{sec:theory-test}
+Ba tính chất của BQI khiến EEG lấy mẫu trải nghiệm của từng phiên là nơi hợp lệ để kiểm nó, chứ không phải một lựa chọn tuỳ ý.
+
+Thứ nhất, BQI là một khẳng định về động lực. Các phương trình~\eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-q} của nó mô tả hoạt động DMN, mức tích hợp và QoC thay đổi thế nào từ phút này sang phút khác trong một buổi tập, với tốc độ tính bằng $\text{phút}^{-1}$, và bộ điều khiển của nó tác động lên diễn biến đó trong một phiên \cite[Thuật toán~2 và pt.~(69)--(75)]{BQI}. Tuy vậy, các tham số của nó được fit từ dữ liệu cắt ngang gộp, điều mà chính BQI liệt kê trong các hạn chế \cite[Mục~11.3]{BQI}, và việc đầu tiên trong chương trình nghiên cứu tiếp theo của nó là một nghiên cứu theo thời gian ghi đồng thời EEG, fMRI và chỉ số độ phức tạp \cite[Mục~14]{BQI}. Ước lượng các tốc độ từ chuỗi thời gian của từng phiên chính là loại phép thử mà khung lý thuyết tự đề ra.
+
+Thứ hai, BQI chỉ định EEG là kênh để quan sát các đại lượng của nó. Đại diện thực nghiệm của $\Phi$ là độ phức tạp Lempel--Ziv của EEG~\eqref{eq:bqi-pci}; nhiệt độ nghịch đảo của động lực Langevin, $\beta_{\mathrm n}=1/\sigma_\xi^2$, được ghi là ước lượng từ EEG \cite[Bảng~15]{BQI}, và sự thay đổi của một tỉ số dải EEG được đọc như sự thay đổi của nhiễu thần kinh \cite[Hệ quả~12.1]{BQI}; dấu hiệu phổ của thiền lâu năm là công suất các dải EEG \cite[Phụ lục~B.2]{BQI}. Các đại diện dùng ở đây, độ phức tạp Lempel--Ziv của EEG và công suất dải vùng sau, theo đúng cách vận hành hoá này, chỉ khác ở chỗ độ phức tạp được tính trên EEG tự phát thay vì EEG gợi bởi kích thích (Mục~\ref{sec:prep}).
+
+Thứ ba, M1 chỉ rời BQI ở chỗ BQI tự mâu thuẫn. Phương trình DMN của nó là động lực Langevin~\eqref{eq:bqi-langevin} của BQI với thế bậc hai, nên nhiệt độ nghịch đảo ở Bảng~15 của \cite{BQI} trở thành $\beta_{\mathrm n}=2/\sA^2$ và phân bố dừng là độ đo Gibbs của \cite[pt.~(85)]{BQI}; phương trình tích hợp là~\eqref{eq:bqi-ode-phi} có thêm thăng giáng; hàm đọc ra là hàm mà BQI dùng trong chính bộ điều khiển của nó~\eqref{eq:bqi-readout}. Phương trình duy nhất bị bỏ,~\eqref{eq:bqi-ode-q}, không có mức dừng khác 0. Vì vậy, nếu M1 thất bại ở những đại lượng nó có chung với BQI thì điều đó nói về BQI, chứ không phải về một mô hình thay thế.
+
+Hai đẳng thức làm cho phép so sánh trở nên chính xác. Đẳng thức thứ nhất nối hai phương trình DMN của BQI. Trong một phiên ở cùng một trạng thái, $\lambda(t)$ trong~\eqref{eq:bqi-dmn} là hằng số, và phần tất định của~\eqref{eq:bqi-ode-a}, $\dd\ADMN/\dd t=-\kinh\ADMN$, có nghiệm $A_0e^{-\kinh t}$ của~\eqref{eq:bqi-dmn}. Vậy tốc độ ức chế $\kinh$ của \cite[pt.~(52)]{BQI} chính là tốc độ ức chế phụ thuộc trạng thái $\lambda$ của \cite[pt.~(51)]{BQI}:
+\begin{equation}
+  \kinh=\begin{cases}\lambda_0+\Delta\lambda&\text{khi thiền,}\\ \lambda_0&\text{khi nghỉ.}\end{cases}
+  \label{eq:kinh-lambda}
+\end{equation}
+Đẳng thức thứ hai liên quan đến đơn vị. Đại diện EEG không có thang tự nhiên: nếu $y_A=c_A\tilde A$ và $y_\Phi=c_\Phi\tilde\Phi$ với $c_A,c_\Phi>0$, các trạng thái sau khi đổi thang lại tuân theo M1 với
+\begin{equation}
+  \begin{gathered}
+  (\kinh,\kd)\mapsto(\kinh,\kd),\qquad \kappa\mapsto\frac{c_\Phi}{c_A}\,\kappa,\\
+  \alpha\mapsto\frac{\alpha}{c_\Phi},\qquad \beta\mapsto\frac{\beta}{c_A},\qquad (\sA,\sPhi)\mapsto(c_A\sA,c_\Phi\sPhi).
+  \end{gathered}
+  \label{eq:scale-invariance}
+\end{equation}
+Do đó các hằng số tốc độ so được với BQI theo giá trị tuyệt đối, còn hệ số ghép và các hệ số khuếch đại chỉ so được dấu, với điều kiện mỗi đại diện tăng theo biến trạng thái của nó. Một đại diện giảm theo trạng thái sẽ đảo dấu tương ứng; vì thế các đại diện đã được cố định trong các bản đăng ký trước, trước khi tính bất kỳ quan hệ EEG--điểm nào, chứ không được chọn hay định chiều sau khi fit.
+
 \subsection{Các dự đoán lý thuyết}
 \label{sec:theory-pred}
 BQI đưa ra năm dự đoán cho các đại lượng của M1, được kiểm bằng các giả thuyết ở Mục~\ref{sec:hyp} và phép so sánh ở Mục~\ref{sec:res-bqi}:
 \begin{enumerate}
-  \item[T1] \emph{Thang thời gian của DMN.} DMN hồi phục chậm, với hằng số thời gian $1/\kinh$ khoảng 23~phút \cite[Bảng~5]{BQI}.
+  \item[T1] \emph{Thang thời gian của DMN.} DMN hồi phục chậm, với hằng số thời gian $1/\kinh$ khoảng 23~phút \cite[Bảng~5]{BQI}; theo~\eqref{eq:scale-invariance}, con số này không phụ thuộc đơn vị của đại diện.
   \item[T2] \emph{Hệ số ghép.} Việc DMN rút lui nuôi tích hợp, $\kappa=\kint/\Amax>0$ \cite[pt.~(53)]{BQI}, phù hợp với tương quan âm giữa hoạt động DMN và chỉ số độ phức tạp \cite[pt.~(58) và Nhận xét~6.1]{BQI}.
   \item[T3] \emph{Tích hợp làm tăng QoC}, $\alpha>0$ \cite[Bảng~5]{BQI}, phù hợp với $r(\PCI,\QoC)=+0{,}84$ và hệ số dương của chỉ số trong \eqref{eq:bqi-reg} \cite[pt.~(58)--(59)]{BQI} (giả thuyết H3).
   \item[T4] \emph{Hoạt động DMN làm giảm QoC}, $\beta>0$ trong hàm đọc ra \eqref{eq:bqi-readout} \cite[Bảng~5]{BQI}, phù hợp với $r(\ADMN,\QoC)=-0{,}89$ và hệ số âm của DMN trong \eqref{eq:bqi-reg} \cite[pt.~(58)--(59)]{BQI} (giả thuyết H4).
-  \item[T5] \emph{Kinh nghiệm làm tăng tốc độ ức chế}, $\kinh$ cao hơn ở người thiền lâu năm so với người mới, vì thiền làm tăng tốc độ ức chế DMN trong \eqref{eq:bqi-dmn} \cite[pt.~(51)]{BQI}, tín hiệu DMN giảm theo số năm thực hành \cite[Bảng~7 và Mục~7.5]{BQI}, và BQI chỉ định chánh niệm để làm tăng $\kinh$ trong trầm cảm \cite[Bảng~10]{BQI} (giả thuyết H5).
+  \item[T5] \emph{Kinh nghiệm làm tăng tốc độ ức chế}, $\kinh$ cao hơn ở người thiền lâu năm so với người mới, vì theo~\eqref{eq:kinh-lambda} thiền cộng thêm $\Delta\lambda$ vào tốc độ ức chế \cite[pt.~(51)]{BQI}, tín hiệu DMN giảm theo số năm thực hành \cite[Bảng~7 và Mục~7.5]{BQI}, và BQI chỉ định chánh niệm để làm tăng $\kinh$ trong trầm cảm \cite[Bảng~10]{BQI} (giả thuyết H5).
 \end{enumerate}
+T2 và T3 cùng diễn đạt điều mà BQI gọi là một dự đoán mạnh của khung lý thuyết: mở rộng $P_{\mathcal B}$ bằng cách ức chế DMN làm tăng tích hợp mà không cần thêm hoạt động thần kinh \cite[Nhận xét~6.1]{BQI}. Đẳng thức~\eqref{eq:kinh-lambda} còn kéo theo rằng một bản ghi lúc nghỉ ước lượng $\lambda_0$ và phải cho hằng số thời gian DMN dài hơn bản ghi lúc thiền của cùng những người đó. Hệ quả này không nằm trong các dự đoán đã khoá, và ba bộ dữ liệu ghi ở ba phòng thí nghiệm khác nhau không kiểm được nó (Mục~\ref{sec:res-bqi}).

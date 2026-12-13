@@ -3,7 +3,7 @@
 %% Equation, section, table and algorithm numbers in \cite[...]{BQI} refer to that paper.
 \section{Theoretical Framework}
 \label{sec:theory}
-The theoretical foundation of this study is the Brain as a Query Interface (BQI) model of Vu \cite{BQI}. This section states the parts of BQI on which the analysis rests, with the equation, section, table and algorithm numbers of \cite{BQI}, derives from them the estimable state-space model M1, and lists the predictions that BQI makes for the quantities estimated here.
+The theoretical foundation of this study is the Brain as a Query Interface (BQI) model of Vu \cite{BQI}. This section states the parts of BQI on which the analysis rests, with the equation, section, table and algorithm numbers of \cite{BQI}, derives from them the estimable state-space model M1, argues that a test of M1 on the EEG of single sessions is a test of BQI, and lists the predictions that BQI makes for the quantities estimated here.
 
 \subsection{The Query-Interface Thesis}
 \label{sec:theory-bqi}
@@ -150,13 +150,39 @@ $\Amax$ & DMN ceiling & (53) & -- & fixes the unit of $A$ & no \\
 \end{tabular}
 \end{table*}
 
+\subsection{Why a Session-Level EEG Test Is a Test of BQI}
+\label{sec:theory-test}
+Three properties of BQI make the experience-sampling EEG of single sessions a legitimate place to test it rather than an arbitrary one.
+
+First, BQI is a dynamical claim. Its equations~\eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-q} state how DMN activity, integration and QoC change from minute to minute within a practice, with rates in $\mathrm{min^{-1}}$, and its controller acts on that time course within a session \cite[Alg.~2 and eqs.~(69)--(75)]{BQI}. Its parameters, however, were fitted to pooled cross-sectional data, which BQI lists among its own limitations \cite[Sec.~11.3]{BQI}, and the first item of its programme of future work is a longitudinal study with simultaneous EEG, fMRI and the complexity index \cite[Sec.~14]{BQI}. Estimating the rates from the time series of single sessions is the kind of test the framework itself calls for.
+
+Second, BQI names EEG as a channel through which its quantities are observed. The empirical proxy of $\Phi$ is the Lempel--Ziv complexity of the EEG~\eqref{eq:bqi-pci}; the inverse temperature of the Langevin dynamics, $\beta_{\mathrm n}=1/\sigma_\xi^2$, is listed as estimated from EEG \cite[Table~15]{BQI}, and a change in an EEG band ratio is read as a change in neural noise \cite[Corollary~12.1]{BQI}; the spectral signatures of expert meditation are EEG band powers \cite[App.~B.2]{BQI}. The proxies used here, the Lempel--Ziv complexity of the EEG and posterior band power, follow this operationalisation, with the difference that the complexity is computed on spontaneous rather than stimulation-evoked EEG (Section~\ref{sec:prep}).
+
+Third, M1 departs from BQI only where BQI is internally inconsistent. Its DMN equation is the Langevin dynamics~\eqref{eq:bqi-langevin} of BQI with a quadratic potential, so that the inverse temperature of Table~15 of \cite{BQI} becomes $\beta_{\mathrm n}=2/\sA^2$ and the stationary law is the Gibbs measure of \cite[eq.~(85)]{BQI}; its integration equation is~\eqref{eq:bqi-ode-phi} with a fluctuation; its read-out is the one BQI uses in its own controller~\eqref{eq:bqi-readout}. The only equation dropped,~\eqref{eq:bqi-ode-q}, has no non-zero stationary level. A failure of M1 on the quantities it shares with BQI therefore bears on BQI, not on a substitute for it.
+
+Two identities make the comparison exact. The first links the two DMN equations of BQI. Within a session spent in one state, $\lambda(t)$ in~\eqref{eq:bqi-dmn} is constant, and the deterministic part of~\eqref{eq:bqi-ode-a}, $\dd\ADMN/\dd t=-\kinh\ADMN$, has the solution $A_0e^{-\kinh t}$ of~\eqref{eq:bqi-dmn}. The inhibition rate $\kinh$ of \cite[eq.~(52)]{BQI} is therefore the state-dependent suppression rate $\lambda$ of \cite[eq.~(51)]{BQI}:
+\begin{equation}
+  \kinh=\begin{cases}\lambda_0+\Delta\lambda&\text{during meditation,}\\ \lambda_0&\text{at rest.}\end{cases}
+  \label{eq:kinh-lambda}
+\end{equation}
+The second concerns units. EEG proxies have no natural scale: if $y_A=c_A\tilde A$ and $y_\Phi=c_\Phi\tilde\Phi$ with $c_A,c_\Phi>0$, the rescaled states obey M1 again with
+\begin{equation}
+  \begin{gathered}
+  (\kinh,\kd)\mapsto(\kinh,\kd),\qquad \kappa\mapsto\frac{c_\Phi}{c_A}\,\kappa,\\
+  \alpha\mapsto\frac{\alpha}{c_\Phi},\qquad \beta\mapsto\frac{\beta}{c_A},\qquad (\sA,\sPhi)\mapsto(c_A\sA,c_\Phi\sPhi).
+  \end{gathered}
+  \label{eq:scale-invariance}
+\end{equation}
+The rate constants can thus be compared with BQI in absolute terms, and the coupling and the gains in sign only, provided each proxy increases with its state variable. A proxy that fell with its state would reverse the corresponding sign; this is why the proxies were fixed in the preregistrations before any EEG--rating relation was computed, rather than chosen or oriented after the fit.
+
 \subsection{Theoretical Predictions}
 \label{sec:theory-pred}
 BQI makes five predictions for the quantities of M1, which the hypotheses of Section~\ref{sec:hyp} and the comparison of Section~\ref{sec:res-bqi} test:
 \begin{enumerate}
-  \item[T1] \emph{DMN time scale.} The DMN relaxes slowly, with a time constant $1/\kinh$ of about 23~min \cite[Table~5]{BQI}.
+  \item[T1] \emph{DMN time scale.} The DMN relaxes slowly, with a time constant $1/\kinh$ of about 23~min \cite[Table~5]{BQI}; by~\eqref{eq:scale-invariance} this number does not depend on the unit of the proxy.
   \item[T2] \emph{Coupling.} DMN disengagement feeds integration, $\kappa=\kint/\Amax>0$ \cite[eq.~(53)]{BQI}, consistent with the negative correlation between DMN activity and the complexity index \cite[eq.~(58) and Remark~6.1]{BQI}.
   \item[T3] \emph{Integration raises QoC}, $\alpha>0$ \cite[Table~5]{BQI}, consistent with $r(\PCI,\QoC)=+0.84$ and the positive coefficient of the index in \eqref{eq:bqi-reg} \cite[eqs.~(58)--(59)]{BQI} (hypothesis H3).
   \item[T4] \emph{DMN activity lowers QoC}, $\beta>0$ in the read-out \eqref{eq:bqi-readout} \cite[Table~5]{BQI}, consistent with $r(\ADMN,\QoC)=-0.89$ and the negative coefficient of the DMN in \eqref{eq:bqi-reg} \cite[eqs.~(58)--(59)]{BQI} (hypothesis H4).
-  \item[T5] \emph{Experience raises the inhibition rate}, $\kinh$ higher in experienced meditators than in novices, since meditation raises the DMN suppression rate in \eqref{eq:bqi-dmn} \cite[eq.~(51)]{BQI}, the DMN signal falls with years of practice \cite[Table~7 and Sec.~7.5]{BQI}, and BQI prescribes mindfulness to raise $\kinh$ in depression \cite[Table~10]{BQI} (hypothesis H5).
+  \item[T5] \emph{Experience raises the inhibition rate}, $\kinh$ higher in experienced meditators than in novices, since by~\eqref{eq:kinh-lambda} meditation adds $\Delta\lambda$ to the suppression rate \cite[eq.~(51)]{BQI}, the DMN signal falls with years of practice \cite[Table~7 and Sec.~7.5]{BQI}, and BQI prescribes mindfulness to raise $\kinh$ in depression \cite[Table~10]{BQI} (hypothesis H5).
 \end{enumerate}
+T2 and T3 together express what BQI calls a strong prediction of the framework: expanding $P_{\mathcal B}$ through DMN suppression raises integration without requiring more neural activity \cite[Remark~6.1]{BQI}. The identity~\eqref{eq:kinh-lambda} also implies that a resting recording estimates $\lambda_0$ and should give a longer DMN time constant than a meditation recording of the same people. This consequence was not among the locked predictions, and three datasets recorded in different laboratories cannot test it (Section~\ref{sec:res-bqi}).
