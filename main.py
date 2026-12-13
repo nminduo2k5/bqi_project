@@ -55,7 +55,7 @@ VÍ DỤ SỬ DỤNG
   python main.py realdata preprocess       # tiền xử lý + đặc trưng → data/ds001787/derivatives/features
   python main.py realdata fit | boot | check   # fit, E2, E3
   python main.py realdata groups           # làm lại riêng phần theo nhóm (E-H5) trên fit_results.json đã có
-  python main.py realdata paper            # Hình 9–10, bảng, summary.json → outputs/paper/realdata (sau E3)
+  python main.py realdata paper            # Hình 9–10, bảng, summary.json → outputs/paper/realdata_ds001787 (sau E3)
 
   # Bộ dữ liệu thứ hai: OSF 3uszv (Rodriguez-Larios 2021), 29 người thiền lâu năm + 29 người mới, cổng F0 → F3
   python main.py osf3uszv fetch [--dry-run] [--groups m c] [--conditions task med rest]

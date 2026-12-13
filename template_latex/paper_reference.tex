@@ -6,10 +6,10 @@
 %%  followed by  python main.py model figures  (outputs/paper/model/).
 %%  The real-data sections (Sec. 4.7 ds001787, Sec. 4.8 OSF 3uszv, App. H) follow the
 %%  python main.py realdata ... / osf3uszv ... steps and the `paper` and `compare` steps
-%%  (outputs/paper/realdata/, outputs/paper/osf3uszv/, outputs/paper/comparison/; numbers in summary.json).
+%%  (outputs/paper/realdata_ds001787/, outputs/paper/osf3uszv/, outputs/paper/comparison/; numbers in summary.json).
 %%  Author: Dung Vu — Phenikaa University
 %%  Compile: pdflatex (x2) from the template_latex/ folder; figures are read
-%%  from ../outputs/paper/model/ and ../outputs/paper/realdata/ via \graphicspath.
+%%  from ../outputs/paper/model/ and ../outputs/paper/realdata_ds001787/ via \graphicspath.
 %%  The previous content of this file (the unified BQI paper) is kept in
 %%  bqi_original_unified_backup.tex.
 %% ============================================================
@@ -52,7 +52,7 @@
 
 %% ─── Graphics and plots ───────────────────────────────────────────────────────
 \usepackage{graphicx}
-\graphicspath{{../outputs/paper/model/}{../outputs/paper/realdata/}{../outputs/paper/osf3uszv/}{./figures/}}
+\graphicspath{{../outputs/paper/model/}{../outputs/paper/realdata_ds001787/}{../outputs/paper/osf3uszv/}{./figures/}}
 \renewcommand{\floatpagefraction}{0.8}   % a float page only for floats that fill most of it
 \usepackage{float}
 \usepackage{subcaption}
@@ -1313,7 +1313,7 @@ python main.py realdata boot \quad \# E2: 200 bootstrap refits\\
 python main.py realdata check \quad \# E3: residuals, LOSO, sensitivity\\
 python main.py realdata paper \quad \# fig9, fig10, tables, summary.json
 \end{tcolorbox}
-On a two-core laptop preprocessing takes about nine hours, mostly for the 20 surrogates of the complexity measure, and the remaining steps a few hours in total. Every number quoted in \Cref{sec:res-real} and \Cref{app:realdata} is written to \path{outputs/paper/realdata/summary.json}.
+On a two-core laptop preprocessing takes about nine hours, mostly for the 20 surrogates of the complexity measure, and the remaining steps a few hours in total. Every number quoted in \Cref{sec:res-real} and \Cref{app:realdata} is written to \path{outputs/paper/realdata_ds001787/summary.json}.
 
 The second dataset (\Cref{sec:res-osf}) runs through the same steps under its own gates F0--F3 and its own lock; the comparison of \Cref{tab:real-compare} and the replication checks are produced by the last command:
 \begin{tcolorbox}[algbox]

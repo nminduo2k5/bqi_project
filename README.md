@@ -44,7 +44,7 @@ bảng số liệu nào của bài gốc**: mọi kết quả là thí nghiệm 
 |---|---|
 | Bản thảo đầy đủ, PDF | [`template_latex/paper_reference.pdf`](template_latex/paper_reference.pdf) (tiếng Anh, 50 trang) · [`template_latex/paper_reference_vi.pdf`](template_latex/paper_reference_vi.pdf) (tiếng Việt, 49 trang) |
 | Tóm tắt 1 trang: phần mô hình (mục 2–4.6) | [`outputs/paper/model/TOM_TAT_GUI_THAY.md`](outputs/paper/model/TOM_TAT_GUI_THAY.md) |
-| Tóm tắt 1 trang: dữ liệu thật ds001787 (mục 4.7) | [`outputs/paper/realdata/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata/TOM_TAT_GUI_THAY.md) |
+| Tóm tắt 1 trang: dữ liệu thật ds001787 (mục 4.7) | [`outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md) |
 | Tóm tắt 1 trang: bộ thứ hai OSF 3uszv (mục 4.8) và đề xuất tách bài | [`outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md`](outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md) |
 | **Bài 2** (bản nháp IEEE Access, 18 trang): kiểm định đăng ký trước trên hai bộ EEG | [`ACCESS_latex_template_20260513/access.pdf`](ACCESS_latex_template_20260513/access.pdf) (tiếng Anh, nguồn `access.tex`) · [`access_vi.pdf`](ACCESS_latex_template_20260513/access_vi.pdf) (tiếng Việt, nguồn `access_vi.tex`) |
 
@@ -126,10 +126,10 @@ python main.py realdata preprocess     # ICA (Picard + ICLabel), lưới epoch 1
 python main.py realdata fit            # fit gộp, theo nhóm (E-H5), theo người; profile
 python main.py realdata boot           # E2 ✅ PASS: RMSE/SE k_inh 0,98, k_d 1,01, α 1,69, β 1,00
 python main.py realdata check          # E3 ✅ PASS: Ljung–Box trung vị p 0,27/0,40; LOSO; 6 phân tích nhạy
-python main.py realdata paper          # Hình 9–10, bảng, summary.json → outputs/paper/realdata/
+python main.py realdata paper          # Hình 9–10, bảng, summary.json → outputs/paper/realdata_ds001787/
 ```
 
-Các bước dài in tiến độ và lưu checkpoint trong `outputs/results/realdata/checkpoints/`, ngắt giữa chừng thì chạy lại cùng lệnh. Kết quả chính (22/40 phiên giữ lại): 1/k_inh = 0,76 phút (CI profile 0,49–1,17); SE Fisher của k_inh 9,9 % nhưng SE theo profile 22 %, dấu hiệu kênh alpha bị sai đặc tả; EEG không cải thiện dự đoán điểm tự chấm ngoài mẫu (E-H2 không đạt); E-H5 không đạt. Tóm tắt cho thầy: [`outputs/paper/realdata/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata/TOM_TAT_GUI_THAY.md). Số liệu thô: `outputs/results/realdata/` (`fit_results.json`, `boot_results.json`, `check_results.json`); mọi con số trích trong bài: `outputs/paper/realdata/summary.json`. Metadata OpenNeuro clone vào `ds001787/` (không vào git), dữ liệu tải vào `data/ds001787/`.
+Các bước dài in tiến độ và lưu checkpoint trong `outputs/results/realdata/checkpoints/`, ngắt giữa chừng thì chạy lại cùng lệnh. Kết quả chính (22/40 phiên giữ lại): 1/k_inh = 0,76 phút (CI profile 0,49–1,17); SE Fisher của k_inh 9,9 % nhưng SE theo profile 22 %, dấu hiệu kênh alpha bị sai đặc tả; EEG không cải thiện dự đoán điểm tự chấm ngoài mẫu (E-H2 không đạt); E-H5 không đạt. Tóm tắt cho thầy: [`outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md). Số liệu thô: `outputs/results/realdata/` (`fit_results.json`, `boot_results.json`, `check_results.json`); mọi con số trích trong bài: `outputs/paper/realdata_ds001787/summary.json`. Metadata OpenNeuro clone vào `ds001787/` (không vào git), dữ liệu tải vào `data/ds001787/`.
 
 ### Bộ dữ liệu thứ hai: OSF 3uszv ([`Q1_pipeline.md`](Q1_pipeline.md) §16, v2.4) — F0–F3 PASS, kết quả cuối 09/11/2026 đã viết vào bài (mục 4.8, Phụ lục H.2)
 
@@ -219,7 +219,7 @@ bqi_project/
 ├── experiments/
 │   ├── run_all.py                 Runs every algorithm, saves figures + JSON summary (phần BQI)
 │   ├── run_model_paper.py         ★ Xuất 8 hình + 3 bảng của bài Q1 → outputs/paper/model
-│   └── run_realdata.py            ★ Hình 9–10, bảng, summary.json của phần dữ liệu thật → outputs/paper/realdata
+│   └── run_realdata.py            ★ Hình 9–10, bảng, summary.json của phần dữ liệu thật → outputs/paper/realdata_ds001787
 ├── eeg/                           EEG: loaders/ds001787.py (E0, thiết kế thật), fetch.py, realdata_features.py,
 │                                  model_fit.py (Kalman bước thay đổi), gates.py (E0–E3); phần v1.0 (axis, metrics) giữ nguyên
 ├── preregistration/               predictions_realdata.md (ds001787, đã khoá 19/10/2026); predictions.md (v1.0, hoãn)

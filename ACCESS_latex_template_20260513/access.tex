@@ -1,6 +1,6 @@
 \documentclass{ieeeaccess}
-%% Paper 2: "Can experience-sampling EEG identify a state-space model of meditation
-%% dynamics? A preregistered test on two open datasets" (IEEE Access template).
+%% Paper 2: "From Equations to Electrodes: A Preregistered Test of the Brain-as-a-Query-Interface
+%% Model of Meditation on Three Open EEG Datasets" (IEEE Access template).
 %% This is the master file only; the content lives in the child files:
 %%   preamble.tex            packages, macros, graphics path
 %%   frontmatter.tex         title, authors, abstract, index terms
@@ -8,7 +8,7 @@
 %%   4_methodology, 5_results, 6_discussion (incl. limitations), 7_conclusion, 8_appendices
 %%   references.bib          BibTeX database (IEEEtran.bst, citation order)
 %%   biography.tex           author biography
-%% Figures are read from ../outputs/paper/{eeg,realdata,osf3uszv}/.
+%% Figures are read from figures/ (copies of outputs/paper/*/fig*.pdf).
 %% The original sample of the template is kept as access_sample_original.tex.
 %% Compile from this folder:
 %%   pdflatex access && bibtex access && pdflatex access && pdflatex access
@@ -24,10 +24,11 @@
 \input{sections/5_results}
 \input{sections/6_discussion}
 \input{sections/7_conclusion}
-\input{sections/8_appendices}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+
+\input{sections/8_appendices}
 
 \input{biography}
 

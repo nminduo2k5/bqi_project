@@ -41,7 +41,7 @@ from model import config as CFG
 from model import realdata as R
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-DEFAULT_OUT = os.path.join(ROOT, "outputs", "paper", "realdata")
+DEFAULT_OUT = os.path.join(ROOT, "outputs", "paper", "realdata_ds001787")
 KEY = list(R.RD.key_params)                       # k_inh, k_d, alpha, beta
 # the two real datasets: where their results live, their gates and lock, the rating range
 DATASETS = {
@@ -507,7 +507,7 @@ def run(out: str | None = None, n_ppc: int = 200, seed: int = CFG.SEED, verbose:
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Figures/tables for the real-data section of the model paper.")
-    p.add_argument("--out", default=None, help="mặc định outputs/paper/<realdata|osf3uszv>")
+    p.add_argument("--out", default=None, help="mặc định outputs/paper/<realdata_ds001787|osf3uszv|ds007216>")
     p.add_argument("--n-ppc", type=int, default=200)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--dataset", choices=["ds001787", "osf3uszv", "ds007216"], default="ds001787")

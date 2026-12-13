@@ -6,7 +6,7 @@
 >
 > **v2.4 — bộ dữ liệu thứ hai (mục 16):** theo yêu cầu của thầy (02/11/2026) thêm OSF 3uszv (Rodriguez-Larios 2021, 29 thiền lâu năm + 29 mới, 58 phiên ~57 phút, 2258 probe, phòng thí nghiệm độc lập) để lặp lại kết quả ds001787 và có đủ lực cho so sánh nhóm (MDE 0,37 log thay vì 0,51). Cùng mã, cùng mô hình, cổng F0–F3 riêng, đăng ký trước riêng (`predictions_osf3uszv.md`, khoá 03/11/2026 09:21 UTC). **Trạng thái 09/11/2026: XONG, F0–F3 đều PASS; kết quả cuối (sau khi xử lý lại 17 phiên bằng ICLabel) đã viết vào bài, mục 4.8 và Phụ lục H.2, bản Anh và Việt.**
 >
-> **Trạng thái 25/10/2026: XONG, E0–E3 đều PASS.** Đăng ký trước khoá 19/10/2026 13:48 UTC, file EEG đầu tiên tải 13:49 UTC. 22/40 phiên giữ lại theo quy tắc đã khoá. Kết quả: 1/k_inh = 0,76 phút (CI profile 0,49–1,17); SE Fisher của k_inh 9,9 % (dự đoán 9,1–13,3 %) nhưng SE profile/Hessian 22 % → kênh alpha sai đặc tả; E-H1 đạt (Fisher), E-H2 không đạt, E-H3 đạt về dấu, E-H4 không xác định, E-H5 không đạt; quy tắc 4/5 chỉ đạt với α. Đã viết vào bài: mục 4.7, Hình 9–10, Bảng 9–10, Phụ lục H (`template_latex/`, bản Anh và Việt). Số liệu: `outputs/paper/realdata/summary.json`; tóm tắt cho thầy: `outputs/paper/realdata/TOM_TAT_GUI_THAY.md`.
+> **Trạng thái 25/10/2026: XONG, E0–E3 đều PASS.** Đăng ký trước khoá 19/10/2026 13:48 UTC, file EEG đầu tiên tải 13:49 UTC. 22/40 phiên giữ lại theo quy tắc đã khoá. Kết quả: 1/k_inh = 0,76 phút (CI profile 0,49–1,17); SE Fisher của k_inh 9,9 % (dự đoán 9,1–13,3 %) nhưng SE profile/Hessian 22 % → kênh alpha sai đặc tả; E-H1 đạt (Fisher), E-H2 không đạt, E-H3 đạt về dấu, E-H4 không xác định, E-H5 không đạt; quy tắc 4/5 chỉ đạt với α. Đã viết vào bài: mục 4.7, Hình 9–10, Bảng 9–10, Phụ lục H (`template_latex/`, bản Anh và Việt). Số liệu: `outputs/paper/realdata_ds001787/summary.json`; tóm tắt cho thầy: `outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md`.
 > **Vai trò:** mục "Application to an experience-sampling EEG dataset" của bài trong `Q1_pipeline_model.md`. Không phải bài riêng.
 > **Dữ liệu:** chỉ ds001787, 6,1 GB, tải được trong một buổi.
 >
@@ -305,7 +305,7 @@ bqi_project/
     gates.py                # ĐÃ SỬA: E0–E3, lock riêng cho predictions_realdata.md
   tests/test_realdata.py    # MỚI
   preregistration/predictions_realdata.md   # ĐÃ SOẠN, chưa khoá
-  experiments/run_realdata.py   # ĐÃ VIẾT: Hình 9–10, bảng, summary.json → outputs/paper/realdata (`realdata paper`)
+  experiments/run_realdata.py   # ĐÃ VIẾT: Hình 9–10, bảng, summary.json → outputs/paper/realdata_ds001787 (`realdata paper`)
 ```
 
 **Test bắt buộc trước khi chạy dữ liệu thật** (đã có trong `tests/test_realdata.py`):

@@ -5,7 +5,7 @@
 %%  Mọi con số sinh từ:  python main.py model all --seed 42 --n-base 256 --profiles
 %%  rồi  python main.py model figures --profiles  (outputs/paper/model/).
 %%  Phần dữ liệu thật (mục 4.7 ds001787, mục 4.8 OSF 3uszv, Phụ lục H): các bước python main.py realdata ... / osf3uszv ...
-%%  và  python main.py realdata paper  (outputs/paper/realdata/, số liệu trong summary.json).
+%%  và  python main.py realdata paper  (outputs/paper/realdata_ds001787/, số liệu trong summary.json).
 %%  Biên dịch: pdflatex (2 lần) trong thư mục template_latex/; xem HUONG_DAN_BIEN_DICH.md.
 %%  Phần thư mục tài liệu (\begin{thebibliography} ... \end{document}) được
 %%  chép nguyên văn từ paper_reference.tex để hai bản luôn cùng một danh mục.
@@ -50,7 +50,7 @@
 
 %% ─── Hình ───────────────────────────────────────────────────────────────────
 \usepackage{graphicx}
-\graphicspath{{../outputs/paper/model/}{../outputs/paper/realdata/}{../outputs/paper/osf3uszv/}{./figures/}}
+\graphicspath{{../outputs/paper/model/}{../outputs/paper/realdata_ds001787/}{../outputs/paper/osf3uszv/}{./figures/}}
 \renewcommand{\floatpagefraction}{0.8}   % a float page only for floats that fill most of it
 \usepackage{float}
 \usepackage{subcaption}
@@ -1302,7 +1302,7 @@ python main.py realdata boot \quad \# E2: 200 lần fit lại bootstrap\\
 python main.py realdata check \quad \# E3: phần dư, LOSO, độ nhạy\\
 python main.py realdata paper \quad \# fig9, fig10, bảng, summary.json
 \end{tcolorbox}
-Trên một laptop hai nhân, tiền xử lý mất khoảng chín giờ, chủ yếu cho 20 surrogate của thước đo độ phức tạp, còn các bước còn lại tổng cộng vài giờ. Mọi con số trích ở \Cref{sec:res-real} và \Cref{app:realdata} được ghi vào \path{outputs/paper/realdata/summary.json}.
+Trên một laptop hai nhân, tiền xử lý mất khoảng chín giờ, chủ yếu cho 20 surrogate của thước đo độ phức tạp, còn các bước còn lại tổng cộng vài giờ. Mọi con số trích ở \Cref{sec:res-real} và \Cref{app:realdata} được ghi vào \path{outputs/paper/realdata_ds001787/summary.json}.
 
 Bộ dữ liệu thứ hai (\Cref{sec:res-osf}) chạy qua đúng các bước đó dưới các cổng F0--F3 và khoá riêng của nó; bảng so sánh \Cref{tab:real-compare} và các kiểm tra lặp lại do lệnh cuối tạo ra:
 \begin{tcolorbox}[algbox]

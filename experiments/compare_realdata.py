@@ -35,7 +35,7 @@ from model import realdata as R
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DEFAULT_OUT = os.path.join(ROOT, "outputs", "paper", "comparison")
-PAPER = {"ds001787": os.path.join(ROOT, "outputs", "paper", "realdata", "summary.json"),
+PAPER = {"ds001787": os.path.join(ROOT, "outputs", "paper", "realdata_ds001787", "summary.json"),
          "osf3uszv": os.path.join(ROOT, "outputs", "paper", "osf3uszv", "summary.json"),
          "ds007216": os.path.join(ROOT, "outputs", "paper", "ds007216", "summary.json")}
 

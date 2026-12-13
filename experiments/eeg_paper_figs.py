@@ -64,7 +64,7 @@ def _save(fig, name):
 
 def fig_pred_vs_achieved(save=_save) -> dict:
     ds = {
-        "ds001787": json.load(open(ROOT / "outputs/paper/realdata/summary.json", encoding="utf-8")),
+        "ds001787": json.load(open(ROOT / "outputs/paper/realdata_ds001787/summary.json", encoding="utf-8")),
         "OSF 3uszv": json.load(open(ROOT / "outputs/paper/osf3uszv/summary.json", encoding="utf-8")),
     }
     third = ROOT / "outputs/paper/ds007216/summary.json"
