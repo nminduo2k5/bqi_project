@@ -26,7 +26,7 @@ t1*.fd, t5*.fd, *.pfb, *.tfm, *.map   font của template (Times, Formata, Giova
 access_sample_original.tex   file mẫu gốc của template, chỉ để tham khảo
 ```
 
-Thứ tự trong PDF: tóm tắt → I–VII → tài liệu tham khảo → phụ lục A–C → tiểu sử.
+Thứ tự trong PDF: tóm tắt → I–VII → tài liệu tham khảo → tiểu sử tác giả → phụ lục A–C.
 
 ## 2. Yêu cầu
 
@@ -105,6 +105,6 @@ Mọi con số trong bài lấy từ `outputs/paper/*/summary.json` và `outputs
 
 ## 8. Khi nộp bài
 
-- Nộp bản tiếng Anh: `access.tex`, các file con (`preamble.tex`, `frontmatter.tex`, `sections/`, `biography.tex`), `references.bib` và `access.bbl`, thư mục `figures/`, và `access.pdf`.
+- Nộp bản tiếng Anh: `access.tex`, các file con (`preamble.tex`, `frontmatter.tex`, `sections/`, `biography.tex`), `references.bib` và `access.bbl`, thư mục `figures/` và `tacgia/` (ảnh tác giả), và `access.pdf`.
 - Không nộp `access_vi.tex`, `ieeeaccessvi.cls`, `sections_vi/`, các file `*_vi.tex`.
-- Trước khi nộp còn phải hoàn thiện tiểu sử hai tác giả trong `biography.tex` (hiện chỉ có một câu tạm).
+- Trước khi nộp còn phải hoàn thiện tiểu sử tác giả thứ nhất trong `biography.tex` (hiện chỉ có một câu tạm, chưa có ảnh).
