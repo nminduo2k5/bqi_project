@@ -19,6 +19,28 @@
 \SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
 \renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
 \makeatother
+%% Upright capital Greek. The math versions of the class (regular, medium, black: captions, table
+%% heads, section titles) and the bold version above take the operator font from Formata or Times in
+%% T1 encoding, which has no Greek, so \Phi, \Delta, ... came out as a wrong glyph. They now come from
+%% Computer Modern in every version (sans in the sans-serif versions of the captions and headings).
+\DeclareSymbolFont{upgreek}{OT1}{cmr}{m}{n}
+%% The class and the block above declare their math versions at \begin{document}, hence the hook.
+\AtBeginDocument{%
+\SetSymbolFont{upgreek}{bold}{OT1}{cmr}{bx}{n}%
+\SetSymbolFont{upgreek}{regular}{OT1}{cmss}{m}{n}%
+\SetSymbolFont{upgreek}{medium}{OT1}{cmss}{m}{n}%
+\SetSymbolFont{upgreek}{black}{OT1}{cmss}{bx}{n}}
+\DeclareMathSymbol{\Gamma}{\mathalpha}{upgreek}{"00}
+\DeclareMathSymbol{\Delta}{\mathalpha}{upgreek}{"01}
+\DeclareMathSymbol{\Theta}{\mathalpha}{upgreek}{"02}
+\DeclareMathSymbol{\Lambda}{\mathalpha}{upgreek}{"03}
+\DeclareMathSymbol{\Xi}{\mathalpha}{upgreek}{"04}
+\DeclareMathSymbol{\Pi}{\mathalpha}{upgreek}{"05}
+\DeclareMathSymbol{\Sigma}{\mathalpha}{upgreek}{"06}
+\DeclareMathSymbol{\Upsilon}{\mathalpha}{upgreek}{"07}
+\DeclareMathSymbol{\Phi}{\mathalpha}{upgreek}{"08}
+\DeclareMathSymbol{\Psi}{\mathalpha}{upgreek}{"09}
+\DeclareMathSymbol{\Omega}{\mathalpha}{upgreek}{"0A}
 
 \graphicspath{{figures/}}
 

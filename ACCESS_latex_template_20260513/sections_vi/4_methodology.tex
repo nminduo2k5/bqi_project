@@ -23,7 +23,7 @@ Mười tham số tự do là
 \begin{equation*}
   \thetav=(\kinh,\kappa,\kd,\sA,\sPhi,\alpha,\beta,\rA,\rPhi,\rQ),
 \end{equation*}
-với dấu tự do cho $\kappa$, $\alpha$ và $\beta$. Rời rạc hoá chính xác cho $\tilde\xv_{k+1}=F\tilde\xv_k+\mathbf w_k$ với $F=e^{M\Delta}$ và $\Cov(\mathbf w_k)$ theo cách dựng của Van Loan \cite{VanLoan1978} (dùng bước thật cho các bước không đều); với các khoảng trống 60~phút nối các lượt của ds007216, nơi hàm mũ ma trận bị tràn số, $\Cov(\mathbf w)=P_\infty-FP_\infty F^\top$ với $P_\infty$ là hiệp phương sai dừng của~\eqref{eq:m1}. Log-hợp lý được tính bằng bộ lọc Kalman \cite{Kalman1960,Harvey1989,Durbin2012} với các cập nhật vô hướng tuần tự, nên một epoch hay một điểm tự chấm bị thiếu chỉ bỏ qua một cập nhật; các phiên đóng góp cộng tính.
+với dấu tự do cho $\kappa$, $\alpha$ và $\beta$. Rời rạc hoá chính xác cho $\tilde\xv_{k+1}=F\tilde\xv_k+\mathbf w_k$ với $F=e^{M\Delta}$ và $\Cov(\mathbf w_k)$ theo cách dựng của Van Loan \cite{VanLoan1978} (dùng độ dài bước thật ở những chỗ epoch không đều); với các khoảng trống 60~phút nối các lượt của ds007216, nơi hàm mũ ma trận bị tràn số, $\Cov(\mathbf w)=P_\infty-FP_\infty F^\top$ với $P_\infty$ là hiệp phương sai dừng của~\eqref{eq:m1}. Log-hợp lý được tính bằng bộ lọc Kalman \cite{Kalman1960,Harvey1989,Durbin2012} với các cập nhật vô hướng tuần tự, nên một epoch hay một điểm tự chấm bị thiếu chỉ bỏ qua một cập nhật; các phiên đóng góp cộng tính.
 
 \subsection{Dự đoán của phân tích thiết kế}
 \label{sec:predictions}
@@ -63,7 +63,7 @@ Người tham gia & 24 (12 lâu năm, 12 mới) & 58 (29 lâu năm, 29 mới) & 
 Phiên; độ dài & 40; 16--60 phút (tr.\,vị 45) & 58; khoảng 57 phút & 47; ba lượt khoảng 11 phút \\
 EEG & 64 kênh, 256 Hz & 21 kênh, 512 Hz & 31 kênh, 5 kHz, hiệu chỉnh MR ở 250 Hz \\
 Lần hỏi; khoảng hỏi trung vị & 983; 1,6 phút & 2\,258; 77 s & 840; 101 s \\
-Điểm & $\mathrm{Q1}-\mathrm{Q2}$, $-3$ đến $3$ & $\pm$độ chắc chắn, $-7$ đến $7$ & $10-$mức chú ý vào suy nghĩ, 1 đến 9 \\
+Điểm & $\mathrm{Q1}-\mathrm{Q2}$, $-3$ đến $3$ & $\pm$độ chắc chắn, $-7$ đến $7$ & $10-{}$mức chú ý vào suy nghĩ, 1 đến 9 \\
 Khoá (UTC) & 19/10/2026, 13:48 & 3/11/2026, 09:21 & 30/11/2026, 02:30 \\
 EEG trước khi khoá & chưa tải & đã tải; đọc cột trigger & chỉ header và sự kiện \\
 Cổng & E0--E3 & F0--F3 & D0--D3 \\

@@ -23,7 +23,7 @@ The ten free parameters are
 \begin{equation*}
   \thetav=(\kinh,\kappa,\kd,\sA,\sPhi,\alpha,\beta,\rA,\rPhi,\rQ),
 \end{equation*}
-with free signs for $\kappa$, $\alpha$ and $\beta$. Exact discretisation gives $\tilde\xv_{k+1}=F\tilde\xv_k+\mathbf w_k$ with $F=e^{M\Delta}$ and $\Cov(\mathbf w_k)$ from Van Loan's construction \cite{VanLoan1978} (actual step for irregular steps); for the 60-min gaps joining ds007216 runs, where the matrix exponential overflows, $\Cov(\mathbf w)=P_\infty-FP_\infty F^\top$ with $P_\infty$ the stationary covariance of~\eqref{eq:m1}. The log-likelihood is evaluated by the Kalman filter \cite{Kalman1960,Harvey1989,Durbin2012} with sequential scalar updates, so a missing epoch or rating skips an update; sessions contribute additively.
+with free signs for $\kappa$, $\alpha$ and $\beta$. Exact discretisation gives $\tilde\xv_{k+1}=F\tilde\xv_k+\mathbf w_k$ with $F=e^{M\Delta}$ and $\Cov(\mathbf w_k)$ from Van Loan's construction \cite{VanLoan1978} (with the actual step length where epochs are irregular); for the 60-min gaps joining ds007216 runs, where the matrix exponential overflows, $\Cov(\mathbf w)=P_\infty-FP_\infty F^\top$ with $P_\infty$ the stationary covariance of~\eqref{eq:m1}. The log-likelihood is evaluated by the Kalman filter \cite{Kalman1960,Harvey1989,Durbin2012} with sequential scalar updates, so a missing epoch or rating skips an update; sessions contribute additively.
 
 \subsection{Design Predictions}
 \label{sec:predictions}
@@ -63,7 +63,7 @@ Participants & 24 (12 exp., 12 novices) & 58 (29 exp., 29 novices) & 24 non-medi
 Sessions; length & 40; 16--60 min (median 45) & 58; about 57 min & 47; three runs of about 11 min \\
 EEG & 64 channels, 256 Hz & 21 channels, 512 Hz & 31 channels, 5 kHz, MR-corrected at 250 Hz \\
 Probes; median interval & 983; 1.6 min & 2,258; 77 s & 840; 101 s \\
-Rating & $\mathrm{Q1}-\mathrm{Q2}$, $-3$ to $3$ & signed confidence, $-7$ to $7$ & $10-$attention to thoughts, 1 to 9 \\
+Rating & $\mathrm{Q1}-\mathrm{Q2}$, $-3$ to $3$ & signed confidence, $-7$ to $7$ & $10-{}$attention to thoughts, 1 to 9 \\
 Lock (UTC) & 19 Oct 2026, 13:48 & 3 Nov 2026, 09:21 & 30 Nov 2026, 02:30 \\
 EEG before lock & none downloaded & downloaded; triggers read & headers and events only \\
 Gates & E0--E3 & F0--F3 & D0--D3 \\

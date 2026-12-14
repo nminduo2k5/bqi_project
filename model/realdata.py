@@ -916,6 +916,10 @@ def run_fit(seed: int = CFG.SEED, fast: bool = False, n_starts: int | None = Non
             best = max((f for fits in prof.values() for f in fits["_fits"]), key=lambda f: f["loglik"])
             refine_log.append({"round": "final", "mle_loglik": r["loglik"], "best_profile_loglik": best["loglik"],
                                "gain": best["loglik"] - r["loglik"]})
+    # The MLE is the global maximum, so no profile point may exceed it. If the last
+    # recorded gain is still above REFINE_TOL after every round, the reported fit is
+    # not the maximum: flag it so that the check gate fails instead of reporting it.
+    refine_converged = (not refine_rounds) or refine_log[-1]["gain"] <= REFINE_TOL
     for v in prof.values():
         v.pop("_fits")
     m = r["model"]
@@ -930,6 +934,10 @@ def run_fit(seed: int = CFG.SEED, fast: bool = False, n_starts: int | None = Non
     out["profiles"] = prof
     if refine_rounds:
         out["refine"] = refine_log
+        out["refine_converged"] = bool(refine_converged)
+        if verbose and not refine_converged:
+            print(f"  refine: profile still beats the MLE by {refine_log[-1]['gain']:.2f} after "
+                  f"{refine_rounds} rounds -> the check gate will fail", flush=True)
     if verbose:
         print("  [3/4] fit theo nhom", flush=True)
     out["groups"] = group_fits(sessions, m, 1 if fast else 2, seed, verbose=verbose, ckpt=ckpt, mde_log=mde_log)
@@ -993,7 +1001,8 @@ def run_boot(seed: int = CFG.SEED, fast: bool = False, n_boot: int | None = None
     rmse = rmse_same_scale(boots, model, list(model.FREE))
     se = fitres["pooled"]["rel_se"]
     ratio = {k: rmse[k] / se[k] if se[k] and np.isfinite(se[k]) and se[k] > 0 else float("nan") for k in rmse}
-    profiles_ok = all(v["unimodal"] for v in fitres["profiles"].values())
+    profiles_ok = (all(v["unimodal"] for v in fitres["profiles"].values())
+                   and fitres.get("refine_converged", True))
     g2 = gate_E2(ratio, profiles_ok, verbose, gate=gate_record)
     out = {"n_boot": n_boot, "rmse_bootstrap": rmse, "se_at_mle": se, "ratio_rmse_over_se": ratio, "gate_E2": g2,
            "boot_params": boots}

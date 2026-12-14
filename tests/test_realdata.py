@@ -265,6 +265,17 @@ def test_fit_boot_check_pipeline_on_synthetic(tmp_path, monkeypatch):
     assert abs(g2["E_H5"]["diff"] - g["E_H5"]["diff"]) < 1e-9
     br = RDM.run_boot(seed=0, fast=True, n_boot=3, output_dir=out, sessions=sessions, verbose=False)
     assert len(br["boot_params"]) == 3 and set(br["ratio_rmse_over_se"]) == set(truth.FREE)
+    # a fit whose profiles still beat the MLE after every refine round must fail the gate
+    import json
+    fp = os.path.join(out, "fit_results.json")
+    with open(fp, encoding="utf-8") as f:
+        saved = json.load(f)
+    with open(fp, "w", encoding="utf-8") as f:
+        json.dump({**saved, "refine_converged": False}, f)
+    bad = RDM.run_boot(seed=0, fast=True, n_boot=2, output_dir=out, sessions=sessions, verbose=False)
+    assert bad["gate_E2"]["passed"] is False and bad["gate_E2"]["profiles_unimodal"] is False
+    with open(fp, "w", encoding="utf-8") as f:
+        json.dump(saved, f)
     gates.record("E2", True, {})
     cr = RDM.run_check(seed=0, fast=True, output_dir=out, sessions=sessions, verbose=False,
                        sensitivity_loaders={"v1": lambda: sessions[:3], "v2": lambda: sessions[1:]})
