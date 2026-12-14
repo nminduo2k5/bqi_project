@@ -1,19 +1,21 @@
 %% Khối tiêu đề, tóm tắt và từ khoá (bản tiếng Việt). Được access_vi.tex \input ngay sau \begin{document}.
-%% TODO: danh sách tác giả, e-mail và DOI trước khi nộp.
+%% Ngày công bố, phiên bản và DOI để mặc định của template; IEEE sẽ cấp.
 \history{Ngày công bố xxxx 00, 0000, ngày của phiên bản hiện tại xxxx 00, 0000.}
 \doi{10.1109/ACCESS.2026.0000000}
+\vol{12}
+\year{2026}
 
 \title{Từ phương trình đến điện cực: kiểm định có đăng ký trước mô hình Bộ não như một giao diện truy vấn của thiền trên ba bộ dữ liệu EEG mở}
-% TODO: xác nhận danh sách tác giả và đơn vị trước khi nộp (cùng khối như bài đồng hành).
-\author{\uppercase{Dung Vu}\authorrefmark{1} AND \uppercase{Duong Nguyen Minh}\authorrefmark{1}}
-\address[1]{Trường Đại học Phenikaa, Hà Nội 12116, Việt Nam (e-mail: [e-mail cơ quan]; 23010441@st.phenikaa-uni.edu.vn)}
+\author{\uppercase{Dung Vu Quang}\authorrefmark{1} AND \uppercase{Duong Nguyen Minh}\authorrefmark{2}}
+\address[1]{Trường Đại học Phenikaa, Hà Nội 12116, Việt Nam (e-mail: dung.vuquang@phenikaa-uni.edu.vn)}
+\address[2]{Trường Đại học Phenikaa, Hà Nội 12116, Việt Nam (e-mail: 23010441@st.phenikaa-uni.edu.vn)}
 \tfootnote{Nghiên cứu được thực hiện tại Trường Đại học Phenikaa, Hà Nội. Mọi tính toán chạy trên máy tính cá nhân; không nhận tài trợ bên ngoài.}
 
 \markboth
 {Vu \textit{et al.}: Từ phương trình đến điện cực: kiểm định mô hình BQI của thiền trên EEG}
 {Vu \textit{et al.}: Từ phương trình đến điện cực: kiểm định mô hình BQI của thiền trên EEG}
 
-\corresp{Tác giả liên hệ: Dung Vu (e-mail: [e-mail cơ quan]).}
+\corresp{Tác giả liên hệ: Dung Vu Quang (e-mail: dung.vuquang@phenikaa-uni.edu.vn).}
 
 \begin{abstract}
 Khung lý thuyết Bộ não như một giao diện truy vấn (BQI) mô hình hoá thiền bằng các phương trình vi phân nối hoạt động của mạng chế độ mặc định (DMN), thông tin tích hợp và chất lượng ý thức do người tập báo cáo. Một phân tích thiết kế dựa trên thông tin Fisher chính xác của một mô hình không gian trạng thái rút ra từ BQI dự đoán các tốc độ và hệ số khuếch đại của mô hình có thể được ước lượng chính xác đến đâu từ điện não đồ (EEG) lấy mẫu trải nghiệm. Chúng tôi kiểm định các dự đoán này trên ba bộ dữ liệu mở của ba phòng thí nghiệm: thiền thần chú (ds001787, 40 phiên), thiền tập trung vào hơi thở (OSF 3uszv, 58 phiên) và lấy mẫu suy nghĩ khi nghỉ trong lúc ghi đồng thời EEG--fMRI (ds007216, 47 phiên), mỗi bộ theo một bản đăng ký trước được khoá bằng mã băm và các cổng kiểm tra tự động. Trên mọi bộ, sai số tương đối của hằng số tốc độ DMN được dự đoán trước khi khoá (9,1; 6,7 và 10,0\,\%) nằm trong hệ số hai so với sai số Fisher đạt được (9,9; 8,5 và 15,0\,\%) và sai số bootstrap (9,7; 8,8 và 15,2\,\%), trong khi sai số theo thông tin quan sát lớn hơn để lộ sai đặc tả. Không đại diện EEG nào cải thiện dự đoán ngoài mẫu của điểm tự chấm so với các mô hình rỗng. Trong năm dự đoán của BQI, hai dự đoán được tái tạo về dấu, mỗi dự đoán trên một bộ: trọng số dương của tích hợp trên ds001787 và trọng số âm của hoạt động DMN trên ds007216, trọng số sau giữ nguyên dấu trong cả bảy phân tích độ nhạy. Hằng số thời gian DMN là 0,76; 7,1 và 0,38~phút so với 23~phút trong BQI, và một mô phỏng cho thấy các fit như vậy trả về thang thời gian trội của đặc trưng và của cửa sổ quan sát của nó. Có thể tin các phân tích thiết kế dựa trên Fisher về độ chính xác mà chúng hứa hẹn, nhưng chưa thể đọc các tham số ước lượng từ đại diện EEG chưa hiệu chuẩn như các đại lượng của BQI.

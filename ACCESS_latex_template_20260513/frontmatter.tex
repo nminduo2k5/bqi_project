@@ -1,19 +1,21 @@
 %% Title block, abstract and index terms. Input by access.tex right after \begin{document}.
-%% TODO: author list, e-mail and DOI before submission.
+%% Date of publication, version and DOI are left as the template default; IEEE assigns them.
 \history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
 \doi{10.1109/ACCESS.2026.0000000}
+\vol{12}
+\year{2026}
 
 \title{From Equations to Electrodes: A Preregistered Test of the Brain-as-a-Query-Interface Model of Meditation on Three Open EEG Datasets}
-% TODO: confirm the author list and affiliations before submission (same block as the companion paper).
-\author{\uppercase{Dung Vu}\authorrefmark{1} AND \uppercase{Duong Nguyen Minh}\authorrefmark{1}}
-\address[1]{Phenikaa University, Hanoi 12116, Vietnam (e-mail: [institutional e-mail]; 23010441@st.phenikaa-uni.edu.vn)}
+\author{\uppercase{Dung Vu Quang}\authorrefmark{1} AND \uppercase{Duong Nguyen Minh}\authorrefmark{2}}
+\address[1]{Phenikaa University, Hanoi 12116, Vietnam (e-mail: dung.vuquang@phenikaa-uni.edu.vn)}
+\address[2]{Phenikaa University, Hanoi 12116, Vietnam (e-mail: 23010441@st.phenikaa-uni.edu.vn)}
 \tfootnote{This work was carried out at Phenikaa University, Hanoi. All computations were run on personal computers; no external funding was received.}
 
 \markboth
 {Vu \textit{et al.}: From Equations to Electrodes: Testing the BQI Model of Meditation on EEG}
 {Vu \textit{et al.}: From Equations to Electrodes: Testing the BQI Model of Meditation on EEG}
 
-\corresp{Corresponding author: Dung Vu (e-mail: [institutional e-mail]).}
+\corresp{Corresponding author: Dung Vu Quang (e-mail: dung.vuquang@phenikaa-uni.edu.vn).}
 
 \begin{abstract}
 The Brain-as-a-Query-Interface (BQI) framework models meditation with differential equations that link default-mode-network (DMN) activity, integrated information and a reported quality of consciousness. A design analysis based on the exact Fisher information of a state-space model derived from BQI predicts how precisely its rates and gains can be estimated from experience-sampling electroencephalography (EEG). We tested these predictions on three open datasets from three laboratories: mantra meditation (ds001787, 40 sessions), breath-focus meditation (OSF 3uszv, 58 sessions) and resting thought sampling during simultaneous EEG--fMRI (ds007216, 47 sessions), each under a hash-locked preregistration and machine-checked gates. On every dataset the relative error of the DMN rate constant predicted before the lock (9.1, 6.7 and 10.0\,\%) was within a factor of two of the achieved Fisher error (9.9, 8.5 and 15.0\,\%) and bootstrap error (9.7, 8.8 and 15.2\,\%), while larger observed-information errors revealed misspecification. Neither EEG proxy improved the out-of-sample prediction of the self-reports over null models. Of five BQI predictions, two were reproduced in sign, each on one dataset: a positive weight of integration on ds001787 and a negative weight of DMN activity on ds007216, the latter in all seven sensitivity analyses. The DMN time constant was 0.76, 7.1 and 0.38~min against 23~min in BQI, and a simulation shows that such fits return the dominant time scale of the feature and of its observation window. Fisher-based design analyses can be trusted for the precision they promise, but parameters estimated from uncalibrated EEG proxies cannot yet be read as BQI quantities.

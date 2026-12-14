@@ -32,152 +32,164 @@ exercised and tested end-to-end.
 
 ---
 
-## 🎯 Bài Q1 — Pipeline mô hình (đọc phần này trước)
+## 🎯 Research pipeline (read this first)
 
-Repo có **hai phần**. Phần tái hiện bài BQI (các mục bên dưới) chỉ là minh hoạ thuật toán.
-**Phần nghiên cứu mới** nằm trong `model/`, được viết để nộp tạp chí Q1, và **không dùng bất kỳ
-bảng số liệu nào của bài gốc**: mọi kết quả là thí nghiệm *in silico* sinh từ mô hình, có seed, tái tạo 100%.
+The repository has **two parts**. The reproduction of the BQI paper (sections further below) only illustrates the algorithms.
+The **new research** lives in `model/` (paper 1, a modelling paper) and in the real-data pipelines (paper 2, IEEE Access). It
+**uses none of the numerical tables of the original paper**: every result is either an *in silico* experiment generated from
+the model, seeded and reproducible, or a preregistered analysis of open EEG data.
 
-### Thầy đọc gì trước (cập nhật 09/11/2026)
+### Reading guide (updated 14 Dec 2026)
 
-| Thứ cần xem | Đường dẫn |
+| What | Where |
 |---|---|
-| Bản thảo đầy đủ, PDF | [`template_latex/paper_reference.pdf`](template_latex/paper_reference.pdf) (tiếng Anh, 50 trang) · [`template_latex/paper_reference_vi.pdf`](template_latex/paper_reference_vi.pdf) (tiếng Việt, 49 trang) |
-| Tóm tắt 1 trang: phần mô hình (mục 2–4.6) | [`outputs/paper/model/TOM_TAT_GUI_THAY.md`](outputs/paper/model/TOM_TAT_GUI_THAY.md) |
-| Tóm tắt 1 trang: dữ liệu thật ds001787 (mục 4.7) | [`outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md) |
-| Tóm tắt 1 trang: bộ thứ hai OSF 3uszv (mục 4.8) và đề xuất tách bài | [`outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md`](outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md) |
-| **Bài 2** (bản nháp IEEE Access, 18 trang): kiểm định đăng ký trước trên hai bộ EEG | [`ACCESS_latex_template_20260513/access.pdf`](ACCESS_latex_template_20260513/access.pdf) (tiếng Anh, nguồn `access.tex`) · [`access_vi.pdf`](ACCESS_latex_template_20260513/access_vi.pdf) (tiếng Việt, nguồn `access_vi.tex`) |
+| Paper 1, full manuscript (PDF) | [`template_latex/paper_reference.pdf`](template_latex/paper_reference.pdf) (English, 50 pages) · [`template_latex/paper_reference_vi.pdf`](template_latex/paper_reference_vi.pdf) (Vietnamese, 49 pages) |
+| One-page summary: the model (Secs. 2–4.6), in Vietnamese | [`outputs/paper/model/TOM_TAT_GUI_THAY.md`](outputs/paper/model/TOM_TAT_GUI_THAY.md) |
+| One-page summary: real data ds001787 (Sec. 4.7), in Vietnamese | [`outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md) |
+| One-page summary: second dataset OSF 3uszv (Sec. 4.8) and the proposal to split the paper, in Vietnamese | [`outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md`](outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md) |
+| **Paper 2** (IEEE Access draft, 19 pages): preregistered test on three EEG datasets | [`ACCESS_latex_template_20260513/access.pdf`](ACCESS_latex_template_20260513/access.pdf) (English, source `access.tex`) · [`access_vi.pdf`](ACCESS_latex_template_20260513/access_vi.pdf) (Vietnamese, source `access_vi.tex`) |
 
-Trạng thái: mô phỏng (cổng M0–M2), ds001787 (E0–E3) và OSF 3uszv (F0–F3) đều xong và đã viết vào bài; 114 test qua. Ba bộ bổ sung (ds007216, L-FAME, Sleep-EDF; 30/11/2026): mã và 15 test mới xong, cổng trước khi khoá PASS, chờ duyệt đăng ký trước rồi mới tải EEG. Chưa làm: preprint của mô hình gốc (cần DOI để trích dẫn), tổng hợp FPGA.
+Status: simulation (gates M0–M2), ds001787 (E0–E3), OSF 3uszv (F0–F3) and ds007216 (D0–D3) are complete and written up; 131 tests pass. Two further datasets (L-FAME, Sleep-EDF; 30 Nov 2026): code and tests done, pre-lock gates PASS, EEG not downloaded, awaiting approval of their preregistrations. Not done yet: a preprint of the original model (a DOI is needed for citation), FPGA synthesis.
 
-### Câu hỏi
+### Questions
 
-Bài BQI đề xuất hệ ODE DMN–Φ–QoC (eq. 52–54) cho động lực của thiền. Pipeline hỏi ba câu kiểm chứng được bằng toán và mô phỏng:
+The BQI paper proposes a DMN–Φ–QoC ODE system (eqs. 52–54) for the dynamics of meditation. The pipeline asks three questions that can be checked by mathematics and simulation:
 
-| # | Câu hỏi | Gói kết quả | Cổng |
+| # | Question | Result package | Gate |
 |---|---|---|---|
-| 1 | Mô hình có **nhất quán** không? | `theory` — mệnh đề P1–P5; mô hình gốc có QoC\* ≡ 0, đề xuất M1 có mức dừng ≠ 0 | **M0** |
-| 2 | Tham số có **đo được** từ thiết kế experience-sampling thông dụng không? | `identifiability` (Rothenberg trên Fisher chính xác) + `design` (bản đồ CRB, phục hồi MLE) | **M1** |
-| 3 | **Điều khiển vòng kín** (neurofeedback) làm được gì khi tham số chỉ biết gần đúng? | `control` (LQG vs bang-bang, độ bền) | **M2** |
-| + | Kết luận có đứng vững trên dải tham số rộng không? | `sensitivity` (Sobol, QMC, bootstrap) | — |
+| 1 | Is the model **consistent**? | `theory`: propositions P1–P5; the original model has QoC\* ≡ 0, the proposed M1 has a non-zero steady level | **M0** |
+| 2 | Can the parameters be **measured** with a common experience-sampling design? | `identifiability` (Rothenberg on the exact Fisher information) + `design` (CRB map, MLE recovery) | **M1** |
+| 3 | What can **closed-loop control** (neurofeedback) achieve when the parameters are only approximately known? | `control` (LQG vs bang-bang, robustness) | **M2** |
+| + | Do the conclusions hold over a wide parameter range? | `sensitivity` (Sobol, QMC, bootstrap) | — |
 
-### Trạng thái (09/10/2026): phần máy đã xong
+### Status (9 Oct 2026): the simulation part is complete
 
 ```
 python main.py gates
-M0  PASS   Mệnh đề P1–P5: mô hình gốc M0 có lỗi toán học, M1 nhất quán
-M1  PASS   CRB khớp sai số phục hồi MLE ở 24/24 ô (trung vị RMSE/CRB = 0.98)
-M2  PASS   LQG thắng bang-bang và không điều khiển; chi phí dừng khớp dạng đóng (3 %)
+M0  PASS   Propositions P1–P5: the original model M0 has a mathematical error, M1 is consistent
+M1  PASS   CRB matches the MLE recovery error in 24/24 cells (median RMSE/CRB = 0.98)
+M2  PASS   LQG beats bang-bang and no control; steady-state cost matches the closed form (3 %)
 ```
-100 test pass (`python -m pytest tests -q`; `mne` đã cài nên 2 test EEG không còn bị bỏ qua).
+100 tests passed at that date (`python -m pytest tests -q`; with `mne` installed the 2 EEG tests are no longer skipped).
 
-### Kết quả nằm ở đâu
+### Where the results are
 
-| Thứ cần xem | Đường dẫn |
+| What | Where |
 |---|---|
-| **Tóm tắt 1 trang cho người đọc** | [`outputs/paper/model/TOM_TAT_GUI_THAY.md`](outputs/paper/model/TOM_TAT_GUI_THAY.md) |
-| **8 hình + 3 bảng cho bài** (PNG 300 dpi + PDF, CSV + LaTeX) | [`outputs/paper/model/`](outputs/paper/model/) — `fig1`…`fig8`, `table1`…`table3`, `manifest.json` |
-| Số liệu thô của từng gói (JSON/CSV) + bản chụp cấu hình | [`outputs/results/model/`](outputs/results/model/) — `config_snapshot.json` ghi mọi thông số đã dùng |
-| Kết quả các cổng kiểm tra (timestamp + chi tiết số) | [`outputs/gates/M0.json`](outputs/gates/), `M1.json`, `M2.json` |
-| Pipeline đầy đủ: phương pháp, thông số, cổng, khung bài báo | [`Q1_pipeline_model.md`](Q1_pipeline_model.md) |
-| Mọi thông số của mọi thực nghiệm (một nguồn duy nhất) | [`model/config.py`](model/config.py) |
-| Khám phá tương tác | Dashboard → trang **Bài Q1 › Pipeline mô hình** (`python main.py dashboard`) |
+| **One-page summary for readers** (Vietnamese) | [`outputs/paper/model/TOM_TAT_GUI_THAY.md`](outputs/paper/model/TOM_TAT_GUI_THAY.md) |
+| **8 figures + 3 tables of paper 1** (PNG 300 dpi + PDF, CSV + LaTeX) | [`outputs/paper/model/`](outputs/paper/model/) — `fig1`…`fig8`, `table1`…`table3`, `manifest.json` |
+| Raw numbers of each package (JSON/CSV) + configuration snapshot | [`outputs/results/model/`](outputs/results/model/) — `config_snapshot.json` records every setting used |
+| Gate results (timestamp + numerical details) | [`outputs/gates/M0.json`](outputs/gates/), `M1.json`, `M2.json` |
+| Full pipeline: methods, settings, gates, paper outline | [`Q1_pipeline_model.md`](Q1_pipeline_model.md) |
+| Every setting of every experiment (single source) | [`model/config.py`](model/config.py) |
+| Interactive exploration | Dashboard → page **Bài Q1 › Pipeline mô hình** (`python main.py dashboard`) |
 
-### Kết quả chính
+### Main results
 
-| Hình | Thông điệp |
+| Figure | Message |
 |---|---|
-| F1, F2, T1 | Mô hình gốc: QoC là bộ lọc thông cao của dΦ/dt, dA/dt → QoC\* ≡ 0; nghiệm dừng in trong bài (eq. 55–57) không thoả ODE. M1 sửa lại: mức dừng 1.11, phân phối Gauss khớp dạng đóng |
-| T2, F3 | Cần cả hai kênh EEG (A và Φ) mới ước lượng đủ 12 tham số; chỉ có rating thì hạng 6/10 |
-| F4 | Cận Cramér–Rao dự đoán sai số thật trong hệ số 2 ở 24/24 thiết kế → được phép dùng CRB thay mô phỏng |
-| **F5, T3** (hình chính) | **k_inh** (tốc độ ức chế DMN) là tham số khó đo nhất: cần **24 người × 20 phút** để sai số ≤ 20 %; A0, α, β đạt ngay với 6 người × 20 phút |
-| F6, F7 | LQG rẻ hơn bang-bang 14× và không điều khiển 38×; thiết kế thí nghiệm đủ tốt → neurofeedback mất < 3 % hiệu quả, thiết kế nhỏ mất tới 38–98 % |
-| F8 | Khả năng đo k_inh do mức nền A0 (S_T 0.58) và độ ồn của A (0.36) quyết định, không do chính k_inh (0.13) |
+| F1, F2, T1 | Original model: QoC is a high-pass filter of dΦ/dt and dA/dt → QoC\* ≡ 0; the steady states printed in the paper (eqs. 55–57) do not satisfy the ODEs. M1 corrects this: steady level 1.11, Gaussian distribution matching the closed form |
+| T2, F3 | Both EEG channels (A and Φ) are needed to estimate all 12 parameters; with ratings alone the rank is 6/10 |
+| F4 | The Cramér–Rao bound predicts the actual error within a factor of 2 in 24/24 designs → the CRB may replace simulation |
+| **F5, T3** (main figure) | **k_inh** (DMN inhibition rate) is the hardest parameter: **24 subjects × 20 min** are needed for an error ≤ 20 %; A0, α, β reach it with 6 subjects × 20 min |
+| F6, F7 | LQG is 14× cheaper than bang-bang and 38× cheaper than no control; with a good enough experimental design neurofeedback loses < 3 % of its efficiency, small designs lose 38–98 % |
+| F8 | The measurability of k_inh is driven by the baseline A0 (S_T 0.58) and the noise of A (0.36), not by k_inh itself (0.13) |
 
-### Tái tạo toàn bộ
+### Full reproduction
 
 ```bash
 pip install -r requirements.txt
 set OMP_NUM_THREADS=1              # Windows; Linux/macOS: export ...
-set MKL_NUM_THREADS=1              # (3 tiến trình × 4 luồng MKL trên 4 nhân làm chậm 5–6 lần)
-python main.py model all --seed 42 --n-base 256 --profiles     # ~8 giờ trên máy 4 nhân
+set MKL_NUM_THREADS=1              # (3 processes × 4 MKL threads on 4 cores slow things down 5–6×)
+python main.py model all --seed 42 --n-base 256 --profiles     # ~8 hours on a 4-core machine
 python main.py gates
 ```
-Từng bước: `python main.py model theory | identifiability | design | control | sensitivity | figures`
-(`--fast` để thử nhanh; `design` là bước lâu nhất, ~7 giờ; kết quả giống hệt khi chạy trên máy khác với cùng seed).
+Step by step: `python main.py model theory | identifiability | design | control | sensitivity | figures`
+(`--fast` for a quick trial; `design` is the longest step, ~7 hours; results are identical on another machine with the same seed).
 
-### Bản thảo
+### Manuscripts
 
-Bản thảo đầy đủ (tiếng Anh + tiếng Việt) ở [`template_latex/`](template_latex/): `paper_reference.tex`, `paper_reference_vi.tex`, hướng dẫn biên dịch `HUONG_DAN_BIEN_DICH.md`.
+Paper 1 (English + Vietnamese) is in [`template_latex/`](template_latex/): `paper_reference.tex`, `paper_reference_vi.tex`, compilation guide `HUONG_DAN_BIEN_DICH.md` (Vietnamese).
 
-**Bài 2 — "From Equations to Electrodes: A Preregistered Test of the Brain-as-a-Query-Interface Model of Meditation on Two Open EEG Datasets"** (template IEEE Access, [`ACCESS_latex_template_20260513/`](ACCESS_latex_template_20260513/)): `access.tex` là file khung, chỉ `\input` các file con: `preamble.tex`, `frontmatter.tex`, `sections/` theo khung bài nghiên cứu chuẩn (`1_introduction` có câu hỏi nghiên cứu RQ1–RQ4, `2_literature_review` kết thúc bằng khoảng trống nghiên cứu, `3_theoretical_framework` là nền tảng lý thuyết lấy từ bài BQI gốc của thầy Vũ Quang Dũng (`paper/bqi_paper.pdf`: các phương trình của BQI giữ nguyên số hiệu, dẫn xuất mô hình M1 từ hệ (52)–(54), bảng ánh xạ tham số BQI → M1, năm dự đoán T1–T5), `4_methodology`, `5_results` sắp theo RQ, `6_discussion` gồm hạn chế, `7_conclusion` gồm hướng tiếp theo, `8_appendices`), `biography.tex`, tài liệu tham khảo trong `references.bib` (BibTeX, `IEEEtran.bst`, đã đối chiếu Crossref, DOI trong ghi chú); kết quả `access.pdf` (18 trang, 4 hình, 10 bảng, 51 tài liệu; file mẫu gốc của template giữ ở `access_sample_original.tex`). Nội dung lấy từ mục 4.7, 4.8 và Phụ lục H của bài 1, viết lại thành bài phương pháp độc lập, thêm hình chính "sai số dự đoán so với đạt được" và mô phỏng "fit OU trả về thang thời gian trội của đặc trưng" (`python experiments/eeg_paper_figs.py` → `outputs/paper/eeg/`). Biên dịch: trong thư mục đó chạy `pdflatex access`, `bibtex access`, rồi `pdflatex access` hai lần. Bản tiếng Việt `access_vi.tex` cùng cấu trúc (`frontmatter_vi.tex`, `sections_vi/`, `biography_vi.tex`; dùng chung `preamble.tex`, hình và `references.bib`), dùng class `ieeeaccessvi.cls` (bản sao của `ieeeaccess.cls` đổi mã chữ T1 → T5 của vntex, nhãn HÌNH/BẢNG/PHỤ LỤC/TÓM TẮT, `\MakeUppercase` thay `\uppercase`) và bốn file `t5*.fd` ánh xạ font; biên dịch `pdflatex access_vi`, `bibtex access_vi`, `pdflatex access_vi` hai lần. Không dùng `\PARstart` trong bản Việt. Còn TODO: tên tác giả/e-mail, DOI preprint của bài 1 và bài BQI, tiểu sử. Còn lại: email cơ quan, DOI preprint của bài BQI, đưa mã + `outputs/` lên GitHub/Zenodo khi nộp.
+**Paper 2 — "From Equations to Electrodes: A Preregistered Test of the Brain-as-a-Query-Interface Model of Meditation on Three Open EEG Datasets"** (IEEE Access template, [`ACCESS_latex_template_20260513/`](ACCESS_latex_template_20260513/)), authors Dung Vu Quang and Duong Nguyen Minh.
+- `access.tex` is the master file and only `\input`s the child files: `preamble.tex`, `frontmatter.tex`, `sections/` (`1_introduction` with research questions RQ1–RQ4, `2_literature_review` ending in the research gap, `3_theoretical_framework` built on the original BQI paper `paper/bqi_paper.pdf` — BQI equations keep their numbers, M1 is derived from system (52)–(54), parameter map BQI → M1, why a session-level EEG test is a test of BQI, predictions T1–T5 —, `4_methodology`, `5_results` ordered by RQ, `6_discussion` with limitations, `7_conclusion` with future work, `8_appendices` placed after the references), `biography.tex`, references in `references.bib` (BibTeX, `IEEEtran.bst`, checked against Crossref/DataCite, DOIs in notes).
+- Output: `access.pdf`, 19 pages, 5 figures (built from 8 figure files), 11 tables, 69 references. The figure files are copies in `figures/` of `outputs/paper/*/fig*.pdf` (`python experiments/eeg_paper_figs.py` writes the predicted-vs-achieved and simulation figures to `outputs/paper/eeg/`); re-copy them after regenerating. The original template sample is kept as `access_sample_original.tex`.
+- Compile in that folder: `pdflatex access`, `bibtex access`, then `pdflatex access` twice. Full guide (Vietnamese), including Overleaf, figure updates and checks: [`ACCESS_latex_template_20260513/HUONG_DAN_BIEN_DICH.md`](ACCESS_latex_template_20260513/HUONG_DAN_BIEN_DICH.md).
+- The Vietnamese version `access_vi.tex` has the same structure (`frontmatter_vi.tex`, `sections_vi/`, `biography_vi.tex`; shares `preamble.tex`, figures and `references.bib`) and uses `ieeeaccessvi.cls` (a copy of `ieeeaccess.cls` with T5/vntex encoding and Vietnamese labels) and four `t5*.fd` font maps; compile with `pdflatex access_vi`, `bibtex access_vi`, `pdflatex access_vi` twice. Both class files use `\rlap` in the footer and title block so that the log has no overfull boxes; the layout is unchanged.
+- Still to do before submission: author biographies, preprint DOIs of paper 1 and of the BQI paper, code + `outputs/` on GitHub/Zenodo.
 
-### Dữ liệu thật: fit M1 trên ds001787 ([`Q1_pipeline.md`](Q1_pipeline.md) v2.3) — xong 25/10/2026, E0–E3 PASS
+### Real data: M1 on ds001787 ([`Q1_pipeline.md`](Q1_pipeline.md) v2.3) — done 25 Oct 2026, E0–E3 PASS
 
-Mục 4.7 "Application to an experience-sampling EEG dataset" và Phụ lục H của bài: M1 dạng độ lệch (10 tham số) fit lên bộ EEG thiền ds001787 (24 người, 40 phiên, 983 probe tự chấm, 6,1 GB, CC0), theo bản đăng ký trước đã khoá SHA-256 lúc 19/10/2026 13:48 UTC, trước khi tải file EEG đầu tiên. Chạy theo thứ tự cổng:
+Sec. 4.7 "Application to an experience-sampling EEG dataset" and Appendix H of paper 1: M1 in deviation form (10 parameters) fitted to the meditation EEG dataset ds001787 (24 subjects, 40 sessions, 983 self-rated probes, 6.1 GB, CC0), under a preregistration locked by SHA-256 on 19 Oct 2026 13:48 UTC, before the first EEG file was downloaded. Run in gate order:
 
 ```bash
-python main.py realdata ratings        # E0 ✅ PASS: 950/983 probe giải mã từ file hành vi; "phím 0 không có trigger" xác nhận 0/741
-python main.py realdata design-crb     # E1 ✅ PASS: hạng 10/10; CRB(k_inh) dự đoán 9,1 % gộp
-python main.py realdata preregister --yes   # đã khoá 19/10/2026
-python main.py realdata fetch          # 6,1 GB từ S3 OpenNeuro, kiểm MD5; từ chối khi chưa khoá
+python main.py realdata ratings        # E0 ✅ PASS: 950/983 probes decoded from behavioural files; "key 0 has no trigger" confirmed 0/741
+python main.py realdata design-crb     # E1 ✅ PASS: rank 10/10; predicted pooled CRB(k_inh) 9.1 %
+python main.py realdata preregister --yes   # locked 19 Oct 2026
+python main.py realdata fetch          # 6.1 GB from the OpenNeuro S3 bucket, MD5-checked; refuses before the lock
 set OMP_NUM_THREADS=1 && set MKL_NUM_THREADS=1
-python main.py realdata preprocess     # ICA (Picard + ICLabel), lưới epoch 10 s, 5 đặc trưng (~9 giờ máy 2 nhân)
-python main.py realdata fit            # fit gộp, theo nhóm (E-H5), theo người; profile
-python main.py realdata boot           # E2 ✅ PASS: RMSE/SE k_inh 0,98, k_d 1,01, α 1,69, β 1,00
-python main.py realdata check          # E3 ✅ PASS: Ljung–Box trung vị p 0,27/0,40; LOSO; 6 phân tích nhạy
-python main.py realdata paper          # Hình 9–10, bảng, summary.json → outputs/paper/realdata_ds001787/
+python main.py realdata preprocess     # ICA (Picard + ICLabel), 10-s epoch grid, 5 features (~9 hours on 2 cores)
+python main.py realdata fit            # pooled fit, per group (E-H5), per subject; profiles
+python main.py realdata boot           # E2 ✅ PASS: RMSE/SE k_inh 0.98, k_d 1.01, α 1.69, β 1.00
+python main.py realdata check          # E3 ✅ PASS: Ljung–Box median p 0.27/0.40; LOSO; 6 sensitivity analyses
+python main.py realdata paper          # Figs. 9–10, tables, summary.json → outputs/paper/realdata_ds001787/
 ```
 
-Các bước dài in tiến độ và lưu checkpoint trong `outputs/results/realdata/checkpoints/`, ngắt giữa chừng thì chạy lại cùng lệnh. Kết quả chính (22/40 phiên giữ lại): 1/k_inh = 0,76 phút (CI profile 0,49–1,17); SE Fisher của k_inh 9,9 % nhưng SE theo profile 22 %, dấu hiệu kênh alpha bị sai đặc tả; EEG không cải thiện dự đoán điểm tự chấm ngoài mẫu (E-H2 không đạt); E-H5 không đạt. Tóm tắt cho thầy: [`outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md). Số liệu thô: `outputs/results/realdata/` (`fit_results.json`, `boot_results.json`, `check_results.json`); mọi con số trích trong bài: `outputs/paper/realdata_ds001787/summary.json`. Metadata OpenNeuro clone vào `ds001787/` (không vào git), dữ liệu tải vào `data/ds001787/`.
+Long steps print progress and save checkpoints in `outputs/results/realdata/checkpoints/`; after an interruption, rerun the same command. Main results (22/40 sessions retained): 1/k_inh = 0.76 min (profile CI 0.49–1.17); Fisher SE of k_inh 9.9 % but profile SE 22 %, a sign that the alpha channel is misspecified; EEG does not improve out-of-sample prediction of the ratings (E-H2 not supported); E-H5 not supported. Summary for the advisor (Vietnamese): [`outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md`](outputs/paper/realdata_ds001787/TOM_TAT_GUI_THAY.md). Raw numbers: `outputs/results/realdata/` (`fit_results.json`, `boot_results.json`, `check_results.json`); every number quoted in the papers: `outputs/paper/realdata_ds001787/summary.json`. The OpenNeuro metadata is cloned into `ds001787/` (not in git), the data are downloaded to `data/ds001787/`.
 
-### Bộ dữ liệu thứ hai: OSF 3uszv ([`Q1_pipeline.md`](Q1_pipeline.md) §16, v2.4) — F0–F3 PASS, kết quả cuối 09/11/2026 đã viết vào bài (mục 4.8, Phụ lục H.2)
+### Second dataset: OSF 3uszv ([`Q1_pipeline.md`](Q1_pipeline.md) §16, v2.4) — F0–F3 PASS, final results 9 Nov 2026 written up (paper 1 Sec. 4.8, Appendix H.2; paper 2)
 
-Kết quả (số cuối 09/11/2026, sau khi xử lý lại 17 phiên novice bằng ICLabel): 48/58 phiên giữ; 1/k_inh = 7,1 phút (5,7–9,1) so với 0,76 trên ds001787, 1/k_d = 0,63 so với 5,0 phút — hai hằng số thời gian đổi chỗ; sai số Fisher của k_inh 8,5 % (dự đoán 6,7 %, profile 11,8 %); EEG lại không cải thiện dự đoán điểm tự chấm; α = 0,79 với CI chứa 0 (F-H3 không đạt); không khác biệt nhóm về k_inh (+0,14 log, CI −0,20…0,47). Bảng so sánh hai bộ: `python main.py osf3uszv compare` → `outputs/paper/comparison/`. Tóm tắt cho thầy: [`outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md`](outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md). Số liệu thô: `outputs/results/osf3uszv/`.
+Results (final numbers 9 Nov 2026, after reprocessing 17 novice sessions with ICLabel): 48/58 sessions retained; 1/k_inh = 7.1 min (5.7–9.1) against 0.76 on ds001787, 1/k_d = 0.63 against 5.0 min — the two time constants swap places; Fisher error of k_inh 8.5 % (predicted 6.7 %, profile 11.8 %); again EEG does not improve prediction of the ratings; α = 0.79 with a CI containing 0 (F-H3 not supported); no group difference in k_inh (+0.14 log, CI −0.20…0.47). Comparison table of the datasets: `python main.py osf3uszv compare` → `outputs/paper/comparison/`. Summary for the advisor (Vietnamese): [`outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md`](outputs/paper/osf3uszv/TOM_TAT_GUI_THAY.md). Raw numbers: `outputs/results/osf3uszv/`.
 
-Theo yêu cầu thêm dữ liệu của thầy: bộ EEG thiền của Rodriguez-Larios et al. 2021 (*NeuroImage*; OSF 3uszv, CC0), 29 người thiền lâu năm + 29 người mới, mỗi người ~57 phút thiền hơi thở với 40 lần hỏi (2258 probe, 55 giờ EEG, 21 kênh Nexus-32 512 Hz) — phòng thí nghiệm độc lập với ds001787 và đủ lực cho so sánh nhóm (MDE 0,37 log). Cùng mô hình, cùng mã (`model/realdata.py` tham số hoá), cổng F0–F3 và đăng ký trước riêng ([`preregistration/predictions_osf3uszv.md`](preregistration/predictions_osf3uszv.md), khoá 03/11/2026 09:21 UTC; file đã tải trước khi khoá nhưng chỉ cột trigger được đọc — khai báo trong file).
+Added at the advisor's request: the meditation EEG dataset of Rodriguez-Larios et al. 2021 (*NeuroImage*; OSF 3uszv, CC0), 29 long-term meditators + 29 novices, each ~57 min of breath-focus meditation with 40 probes (2258 probes, 55 hours of EEG, 21 channels, Nexus-32, 512 Hz) — a laboratory independent of ds001787 and enough power for the group comparison (MDE 0.37 log). Same model, same code (`model/realdata.py` parametrised), gates F0–F3 and its own preregistration ([`preregistration/predictions_osf3uszv.md`](preregistration/predictions_osf3uszv.md), locked 3 Nov 2026 09:21 UTC; the files were downloaded before the lock but only the trigger column was read — declared in the file).
 
 ```bash
-python main.py osf3uszv fetch --conditions task med rest   # 174 file, 15,35 GB từ OSF, kiểm MD5, tải tiếp được (đã xong)
-python main.py osf3uszv ratings        # F0 ✅ 2233/2258 probe hợp lệ (98,9 %); rating = ±độ chắc chắn, −7…7
-python main.py osf3uszv design-crb     # F1 ✅ hạng 10/10; CRB(k_inh) 6,7 % gộp, 9,4 % mỗi nhóm
-python main.py osf3uszv preregister --yes   # đã khoá
-python main.py osf3uszv preprocess     # 58 phiên (đọc 1/4 dòng lặp → 512 Hz, hạ 256 Hz, ICA + ICLabel, đặc trưng)
+python main.py osf3uszv fetch --conditions task med rest   # 174 files, 15.35 GB from OSF, MD5-checked, resumable (done)
+python main.py osf3uszv ratings        # F0 ✅ 2233/2258 valid probes (98.9 %); rating = ±confidence, −7…7
+python main.py osf3uszv design-crb     # F1 ✅ rank 10/10; CRB(k_inh) 6.7 % pooled, 9.4 % per group
+python main.py osf3uszv preregister --yes   # locked
+python main.py osf3uszv preprocess     # 58 sessions (reads 1 in 4 repeated rows → 512 Hz, downsample to 256 Hz, ICA + ICLabel, features)
 python main.py osf3uszv fit | boot | check | paper   # F2, F3 → outputs/results/osf3uszv, outputs/paper/osf3uszv
-python main.py osf3uszv compare        # hai bộ cạnh nhau, kiểm tra lặp lại R1–R3 → outputs/paper/comparison/
+python main.py osf3uszv compare        # datasets side by side, replication checks R1–R3 → outputs/paper/comparison/
 ```
 
-### Ba bộ dữ liệu bổ sung ([`Q1_pipeline.md`](Q1_pipeline.md) §17, v2.5) — các cổng trước khi khoá PASS, chưa khoá, chưa tải EEG (30/11/2026)
+### Third dataset: ds007216 ([`Q1_pipeline.md`](Q1_pipeline.md) §17, v2.5) — D0–D3 PASS, written up in paper 2 (13 Dec 2026)
 
-Thầy yêu cầu thêm thực nghiệm. PhysioNet không có bộ EEG thiền có tự chấm, nên dùng một bộ ngủ của PhysioNet để kiểm đại diện Φ và hai bộ khác cho M1:
+Resting thought sampling during simultaneous EEG–fMRI (Kucyi et al., CC0), 24 non-meditators, two sessions each, three runs of about 11 min per session. Preregistration [`preregistration/predictions_ds007216.md`](preregistration/predictions_ds007216.md), locked 30 Nov 2026 02:30 UTC, before the first EEG file was downloaded; deviations in [`preregistration/deviations_ds007216.md`](preregistration/deviations_ds007216.md). Results: 45/47 sessions and 778 rated probes retained; 1/k_inh = 0.38 min (0.26–0.59); Fisher error of k_inh 15.0 % (predicted 10.0 %, profile 20.4 %); β = 0.48 (0.12–0.83), the sign predicted by BQI, while α is undetermined; EEG again does not improve out-of-sample prediction of the ratings; stability of k_inh between sessions undecided (LR p = 0.033). Every number: `outputs/paper/ds007216/summary.json`; raw numbers: `outputs/results/ds007216/` (the `*_run1.json` files keep the first, failed D2 attempt).
 
-| Bộ | Kiểm điều gì | Cổng đã qua | Đăng ký trước | EEG |
+```bash
+python main.py ds007216 fetch | ratings | design-crb     # metadata, D0 ✅ 97.2 % of markers aligned, D1 ✅ CRB(k_inh) 10 %
+python main.py ds007216 preregister --yes               # locked 30 Nov 2026
+python main.py ds007216 fetch --kind eeg                # 3.6 GB, refuses before the lock
+python main.py ds007216 preprocess | fit | boot | check | paper   # D2, D3 → outputs/results/ds007216, outputs/paper/ds007216
+```
+
+### Two more datasets — pre-lock gates PASS, not locked, EEG not downloaded (30 Nov 2026)
+
+The advisor asked for more experiments. PhysioNet has no meditation EEG dataset with self-reports, so a PhysioNet sleep dataset is used to test the Φ proxy and another dataset for M1:
+
+| Dataset | What it tests | Gates passed | Preregistration | EEG |
 |---|---|---|---|---|
-| ds007216 (Kucyi, EEG–fMRI + experience sampling, CC0) | M1 đủ 10 tham số trên bộ thứ ba; k_inh ổn định giữa hai buổi quét | D0 ✅ 97,2 % mốc khớp; D1 ✅ CRB(k_inh) 10 % | [`predictions_ds007216.md`](preregistration/predictions_ds007216.md) | 3,56 GB |
-| L-FAME (thiền tập trung trước/sau 6 tuần, CC BY-NC) | phần EEG của M1: k_inh khi thiền > khi nghỉ (BQI pt. 51), sau tập > trước tập (T5) | L0 ✅ 118/118 phiên; L1 ✅ CRB(k_inh) 13,6 % | [`predictions_lfame.md`](preregistration/predictions_lfame.md) | 13,7 GB |
-| Sleep-EDF Expanded (PhysioNet) | LZc tỉnh > REM > N3 như PCI ở Bảng 4 BQI, thô và khử phổ | S0 ✅ 78 đêm; S1 ✅ 60 người đủ W/R/N3 | [`predictions_sleepedf.md`](preregistration/predictions_sleepedf.md) | ≈ 3,6 GB |
+| L-FAME (focused-attention meditation before/after 6 weeks, CC BY-NC) | the EEG part of M1: k_inh in meditation > at rest (BQI eq. 51), after training > before (T5) | L0 ✅ 118/118 sessions; L1 ✅ CRB(k_inh) 13.6 % | [`predictions_lfame.md`](preregistration/predictions_lfame.md) | 13.7 GB |
+| Sleep-EDF Expanded (PhysioNet) | LZc wake > REM > N3 as PCI in Table 4 of BQI, raw and spectrally whitened | S0 ✅ 78 nights; S1 ✅ 60 subjects with W/R/N3 | [`predictions_sleepedf.md`](preregistration/predictions_sleepedf.md) | ≈ 3.6 GB |
 
 ```bash
-python main.py ds007216 fetch | ratings | design-crb     # metadata, D0, D1 (đã chạy)
-python main.py ds007216 preregister --yes               # sau khi duyệt bản đăng ký trước
-python main.py ds007216 fetch --kind eeg && python main.py ds007216 preprocess
-python main.py ds007216 fit | boot | check              # D2, D3 → outputs/results/ds007216
-python main.py lfame fetch | blocks | design-crb        # L0, L1 (đã chạy); rồi preregister, fetch --kind eeg, preprocess, fit, boot
-python main.py sleepedf fetch | hypnograms              # S0, S1 (đã chạy); rồi preregister, fetch --kind eeg, preprocess, analyze
+python main.py lfame fetch | blocks | design-crb        # L0, L1 (done); then preregister, fetch --kind eeg, preprocess, fit, boot
+python main.py sleepedf fetch | hypnograms              # S0, S1 (done); then preregister, fetch --kind eeg, preprocess, analyze
 ```
 
-### Hướng tiếp theo: "neural design" — mạch neural dấu chấm tĩnh + VHDL ([`hw/README.md`](hw/README.md))
+### Next direction: "neural design" — fixed-point neural circuit + VHDL ([`hw/README.md`](hw/README.md))
 
-Vòng kín Kalman + LQG của Gói 4 được viết lại thành mạch neural 3 lớp, 6 nơ-ron tuyến tính (làm tròn + bão hoà), chạy một lần mỗi epoch 10 s, mô hình hoá bằng VHDL để chạy neurofeedback thời gian thực trên FPGA.
+The Kalman + LQG closed loop of package 4 is rewritten as a 3-layer neural circuit of 6 linear neurons (rounding + saturation), run once per 10-s epoch, and modelled in VHDL for real-time neurofeedback on an FPGA.
 
 ```bash
-python main.py model hardware            # quét số bit (Q4.6 … Q4.18), chọn định dạng, sinh hw/vhdl/gen/{lqg_params_pkg.vhd, vectors.txt}
-python -m pytest tests/test_hardware.py  # bản Python bit-exact: 5 test
-powershell -ExecutionPolicy Bypass -File hw\run_ghdl.ps1         # mô phỏng VHDL, so từng bit với Python (cần GHDL)
-powershell -ExecutionPolicy Bypass -File hw\run_ghdl.ps1 -Wave   # như trên + xuất dạng sóng hw\vhdl\work\*.vcd, *.ghw
+python main.py model hardware            # sweep bit widths (Q4.6 … Q4.18), choose the format, generate hw/vhdl/gen/{lqg_params_pkg.vhd, vectors.txt}
+python -m pytest tests/test_hardware.py  # bit-exact Python version: 5 tests
+powershell -ExecutionPolicy Bypass -File hw\run_ghdl.ps1         # VHDL simulation, bit-by-bit comparison with Python (requires GHDL)
+powershell -ExecutionPolicy Bypass -File hw\run_ghdl.ps1 -Wave   # as above + waveforms hw\vhdl\work\*.vcd, *.ghw
 ```
 
-Kết quả 15/10/2026: định dạng **Q4.8 (13 bit)** đủ, chi phí vòng kín chỉ cao hơn dấu chấm động 0,8 %; dưới 8 bit phân số suy giảm nhanh (6 bit: +40 %). Mã VHDL (`hw/vhdl/`) đã mô phỏng bằng GHDL 6.0.0: **270/270 epoch khớp từng bit với Python**. Cài GHDL, xem dạng sóng bằng Surfer, và việc còn lại (kiểm nhánh bão hoà, tổng hợp FPGA, thay phương trình DMN bằng mạng neural học từ dữ liệu): xem [`hw/README.md`](hw/README.md).
+Results 15 Oct 2026: the **Q4.8 (13-bit)** format suffices, with a closed-loop cost only 0.8 % above floating point; below 8 fractional bits performance degrades quickly (6 bits: +40 %). The VHDL code (`hw/vhdl/`) was simulated with GHDL 6.0.0: **270/270 epochs match Python bit for bit**. Installing GHDL, viewing waveforms with Surfer, and the remaining work (testing the saturation branch, FPGA synthesis, replacing the DMN equation by a neural network learned from data): see [`hw/README.md`](hw/README.md).
 
 ---
 
@@ -185,24 +197,28 @@ Kết quả 15/10/2026: định dạng **Q4.8 (13 bit)** đủ, chi phí vòng k
 
 ```
 bqi_project/
-├── main.py                        CLI trung tâm: generate-data / run-experiments / test / all / dashboard / model / gates
-├── Q1_pipeline_model.md           ★ Pipeline bài Q1: phương pháp, thông số, cổng, khung bài
-├── model/                         ★ Bài Q1 — 5 gói kết quả + cổng M0–M2
-│   ├── config.py                  Một nguồn duy nhất cho mọi thông số thực nghiệm
-│   ├── fisher.py                  Fisher kỳ vọng chính xác, CRB, phổ Rothenberg
-│   ├── theory.py                  Gói 1: P1–P5, cổng M0
-│   ├── identifiability.py         Gói 2: xác định tham số (Bảng 2)
-│   ├── design.py                  Gói 3: bản đồ thiết kế, phục hồi MLE, cổng M1
-│   ├── control.py                 Gói 4: LQG vs bang-bang, độ bền, cổng M2
-│   ├── sensitivity.py             Gói 5: Sobol (QMC, log, bootstrap)
-│   ├── hardware.py                ★ Neural design: mạch neural dấu chấm tĩnh bit-exact, sinh VHDL
-│   └── realdata.py                ★ Dữ liệu thật ds001787: E1, fit/boot/check (E2, E3), LOSO, meta-analysis
-├── hw/                            ★ Neural design — xem hw/README.md
-│   ├── vhdl/                      neuron_pkg, dmn_lqg_core, testbench; gen/ = hằng số + vectơ sinh tự động
-│   └── run_ghdl.ps1 / .sh         Mô phỏng GHDL (tuỳ chọn -Wave: xuất dạng sóng)
-├── template_latex/                ★ Bản thảo: paper_reference.tex (EN), paper_reference_vi.tex (VI), HUONG_DAN_BIEN_DICH.md
-├── bqi/                          Core algorithm package (tái hiện bài BQI)
-│   ├── predictive_coding.py      Sec 3.1 — Bayesian Predictive Coding
+├── main.py                        Central CLI: generate-data / run-experiments / test / all / dashboard / model / gates / realdata / osf3uszv / ds007216 / lfame / sleepedf
+├── Q1_pipeline_model.md           ★ Paper 1 pipeline: methods, settings, gates, outline
+├── Q1_pipeline.md                 ★ Real-data pipeline (ds001787, OSF 3uszv, ds007216, L-FAME, Sleep-EDF)
+├── model/                         ★ Paper 1 — 5 result packages + gates M0–M2
+│   ├── config.py                  Single source of every experimental setting
+│   ├── fisher.py                  Exact expected Fisher information, CRB, Rothenberg spectrum
+│   ├── theory.py                  Package 1: P1–P5, gate M0
+│   ├── identifiability.py         Package 2: parameter identifiability (Table 2)
+│   ├── design.py                  Package 3: design map, MLE recovery, gate M1
+│   ├── control.py                 Package 4: LQG vs bang-bang, robustness, gate M2
+│   ├── sensitivity.py             Package 5: Sobol (QMC, log, bootstrap)
+│   ├── hardware.py                ★ Neural design: bit-exact fixed-point neural circuit, VHDL generation
+│   ├── realdata.py                ★ Real data ds001787: E1, fit/boot/check (E2, E3), LOSO, meta-analysis
+│   ├── osf_pipeline.py            ★ OSF 3uszv pipeline (F0–F3)
+│   └── ds007216_pipeline.py       ★ ds007216 pipeline (D0–D3)
+├── hw/                            ★ Neural design — see hw/README.md
+│   ├── vhdl/                      neuron_pkg, dmn_lqg_core, testbench; gen/ = generated constants + vectors
+│   └── run_ghdl.ps1 / .sh         GHDL simulation (option -Wave: export waveforms)
+├── template_latex/                ★ Paper 1: paper_reference.tex (EN), paper_reference_vi.tex (VI), HUONG_DAN_BIEN_DICH.md
+├── ACCESS_latex_template_20260513/  ★ Paper 2 (IEEE Access): access.tex (EN), access_vi.tex (VI), sections/, sections_vi/, figures/
+├── bqi/                           Core algorithm package (reproduction of the BQI paper)
+│   ├── predictive_coding.py       Sec 3.1 — Bayesian Predictive Coding
 │   ├── attention.py               Sec 3.3 — SNIS attention (Definition 3.4)
 │   ├── bqi_algorithm.py           Sec 4.5 — Algorithm 1 (BQI belief update)
 │   ├── com_algorithm.py           Sec 8.2 — Algorithm 2 (COM)
@@ -217,100 +233,102 @@ bqi_project/
 │   ├── generate_datasets.py       Generates all synthetic datasets (CSV)
 │   └── generated/                 Output CSVs (created on first run)
 ├── experiments/
-│   ├── run_all.py                 Runs every algorithm, saves figures + JSON summary (phần BQI)
-│   ├── run_model_paper.py         ★ Xuất 8 hình + 3 bảng của bài Q1 → outputs/paper/model
-│   └── run_realdata.py            ★ Hình 9–10, bảng, summary.json của phần dữ liệu thật → outputs/paper/realdata_ds001787
-├── eeg/                           EEG: loaders/ds001787.py (E0, thiết kế thật), fetch.py, realdata_features.py,
-│                                  model_fit.py (Kalman bước thay đổi), gates.py (E0–E3); phần v1.0 (axis, metrics) giữ nguyên
-├── preregistration/               predictions_realdata.md (ds001787, đã khoá 19/10/2026); predictions.md (v1.0, hoãn)
-├── ds001787/, data/ds001787/      metadata OpenNeuro (clone) và dữ liệu tải về — cả hai ngoài git
-├── data/osf3uszv/                 bộ thứ hai (OSF 3uszv): raw/*.txt.cpgz, docs/, derivatives/ — ngoài git; mã ở eeg/loaders/osf3uszv.py,
-│                                  eeg/osf_features.py, eeg/fetch_osf.py, model/osf_pipeline.py
-├── tests/                         pytest (114 test; test_model.py bài Q1, test_hardware.py mạch, test_realdata.py ds001787, test_osf3uszv.py và test_compare_realdata.py OSF)
-├── dashboard/                     Giao diện trực quan Streamlit (python main.py dashboard)
-│   ├── app.py                     Điểm vào: điều hướng giữa các trang
-│   ├── core.py                    Dùng chung: đăng ký module, màu, chạy CLI/pytest, scorecard
-│   └── views/                     overview · lab · data · experiments · tests · model (★ Bài Q1)
+│   ├── run_all.py                 Runs every algorithm, saves figures + JSON summary (BQI part)
+│   ├── run_model_paper.py         ★ Exports the 8 figures + 3 tables of paper 1 → outputs/paper/model
+│   ├── run_realdata.py            ★ Figures, tables, summary.json per real dataset → outputs/paper/{realdata_ds001787, osf3uszv, ds007216}
+│   ├── compare_realdata.py        ★ Datasets side by side, replication checks → outputs/paper/comparison
+│   └── eeg_paper_figs.py          ★ Figs. 1–2 of paper 2 → outputs/paper/eeg
+├── eeg/                           EEG: loaders/ (ds001787, osf3uszv, ds007216, lfame, sleepedf), fetch.py, feature extraction,
+│                                  model_fit.py (Kalman with variable steps), gates.py; the v1.0 part (axis, metrics) is unchanged
+├── preregistration/               predictions_*.md and their SHA-256 .lock files; deviations_ds007216.md; predictions.md (v1.0, postponed)
+├── ds001787/, data/               OpenNeuro metadata (clone) and downloaded data of every dataset — both outside git
+├── tests/                         pytest (131 tests: model, hardware, ds001787, OSF 3uszv, comparison, new datasets, ...)
+├── dashboard/                     Streamlit dashboard (python main.py dashboard)
+│   ├── app.py                     Entry point: navigation between pages
+│   ├── core.py                    Shared: module registry, colours, CLI/pytest runners, scorecard
+│   └── views/                     overview · lab · data · experiments · tests · model (★ paper 1)
 ├── outputs/
-│   ├── paper/model/               ★ KẾT QUẢ BÀI Q1: fig1–fig8, table1–table3, TOM_TAT_GUI_THAY.md
-│   ├── results/model/             ★ số liệu thô 5 gói + config_snapshot.json
-│   ├── gates/                     ★ M0.json, M1.json, M2.json (PASS/FAIL + timestamp + chi tiết)
-│   ├── figures/                   PNG figures reproducing the paper's plots (phần BQI)
-│   └── results/                   summary.json with all numeric results (phần BQI)
+│   ├── paper/model/               ★ PAPER 1 RESULTS: fig1–fig8, table1–table3, TOM_TAT_GUI_THAY.md
+│   ├── paper/realdata_ds001787/, osf3uszv/, ds007216/, comparison/, eeg/   ★ PAPER 2 RESULTS: figures, tables, summary.json
+│   ├── results/model/             ★ raw numbers of the 5 packages + config_snapshot.json
+│   ├── results/realdata/, osf3uszv/, ds007216/   ★ raw fits, bootstrap, checks, design CRBs
+│   ├── gates/                     ★ M0–M2, E0–E3, F0–F3, D0–D3, ... (PASS/FAIL + timestamp + details)
+│   ├── figures/                   PNG figures reproducing the paper's plots (BQI part)
+│   └── results/summary.json       All numeric results of the BQI part
 ├── requirements.txt
 └── README.md
 ```
 
-## Quickstart (dùng `main.py` — khuyến nghị)
+## Quickstart (via `main.py`, recommended)
 
-`main.py` là điểm khởi chạy trung tâm, gộp cả 3 việc: sinh dữ liệu, chạy
-thực nghiệm, và chạy test — tất cả điều khiển qua tham số dòng lệnh.
+`main.py` is the central entry point. It covers three jobs — generating data, running
+experiments and running tests — all controlled by command-line arguments.
 
 ```bash
 pip install -r requirements.txt
 
-# Xem hướng dẫn / các lựa chọn hiện có
+# Show help / available options
 python main.py info
 
-# Chạy TOÀN BỘ pipeline: sinh dữ liệu -> chạy thực nghiệm -> chạy test
+# Run the WHOLE pipeline: generate data -> run experiments -> run tests
 python main.py all --seed 42
 
-# Chỉ sinh dữ liệu tổng hợp (tất cả dataset), với seed tuỳ chỉnh
+# Only generate the synthetic data (all datasets), with a custom seed
 python main.py generate-data --seed 123
 
-# Chỉ sinh một số dataset cụ thể + tuỳ chỉnh kích thước mẫu
+# Only some datasets + custom sample sizes
 python main.py generate-data --only pci,ode --n-subjects-per-state 60 --n-ode-subjects 1000
 
-# Chạy toàn bộ 10 thực nghiệm/thuật toán, lưu hình PNG + summary.json
+# Run all 10 experiments/algorithms, save PNG figures + summary.json
 python main.py run-experiments --seed 7
 
-# Chỉ chạy một vài thực nghiệm cụ thể
+# Only some experiments
 python main.py run-experiments --only bqi,com,hopfield --print-summary
 
-# Chạy bộ test (pytest) — toàn bộ, hoặc lọc theo file/từ khoá
+# Run the test suite (pytest) — all, or filtered by file/keyword
 python main.py test
 python main.py test --path tests/test_hopfield.py -k "modern" -v
 
-# Xem danh sách dataset đã sinh ra, và xem nhanh nội dung + thống kê 1 dataset
+# List the generated datasets, and preview one dataset with statistics
 python main.py list-data
 python main.py inspect-data --name pci_synthetic_subjects.csv --group-by state
 
-# Mở dashboard trực quan trên trình duyệt (http://localhost:8501)
+# Open the dashboard in the browser (http://localhost:8501)
 python main.py dashboard
 
-# Bài Q1 — pipeline mô hình (Q1_pipeline_model.md): 5 gói kết quả, cổng M0–M2
-#   M0 (theory)  : mô hình gốc sai nghiệm dừng, M1 nhất quán         -> outputs/gates/M0.json
-#   M1 (design)  : CRB có dự đoán được sai số MLE thật (24 ô, nhiều giờ) -> outputs/gates/M1.json
-#   M2 (control) : LQG thắng bang-bang / không điều khiển             -> outputs/gates/M2.json
+# Paper 1 — model pipeline (Q1_pipeline_model.md): 5 result packages, gates M0–M2
+#   M0 (theory)  : wrong steady states in the original model, M1 consistent   -> outputs/gates/M0.json
+#   M1 (design)  : does the CRB predict the actual MLE error (24 cells, hours) -> outputs/gates/M1.json
+#   M2 (control) : LQG beats bang-bang / no control                            -> outputs/gates/M2.json
 python main.py model theory | identifiability | design | control | sensitivity | figures | all \
        [--seed 42] [--fast] [--n-base 256] [--n-reps 5] [--n-starts 2] [--profiles]
-python main.py gates          # trạng thái M0–M2; kết quả số: outputs/results/model; hình: outputs/paper/model
+python main.py gates          # status of all gates; numbers: outputs/results/model; figures: outputs/paper/model
 ```
 
-### Bảng tham số chính
+### Main arguments
 
-| Subcommand | Tham số | Ý nghĩa |
+| Subcommand | Argument | Meaning |
 |---|---|---|
-| `generate-data` | `--seed` | Seed ngẫu nhiên toàn cục (mặc định 42) |
-| | `--only` | Danh sách dataset cách nhau bởi dấu phẩy: `pci,ode,meta,kuramoto,quantum,reference_tables` |
-| | `--out-dir` | Thư mục ghi CSV (mặc định `datasets/generated`) |
-| | `--n-subjects-per-state`, `--n-ode-subjects`, `--n-bootstrap`, `--n-kuramoto-trials`, `--n-quantum-trials` | Kích thước từng dataset |
-| `run-experiments` | `--seed` | Seed ngẫu nhiên toàn cục |
-| | `--only` | Danh sách thực nghiệm: `bpc,bqi,com,phi,pci,ode,meta,hopfield,spectral,quantum` |
-| | `--fig-dir`, `--res-dir` | Thư mục lưu hình / summary.json |
-| | `--no-figures` | Chỉ ghi JSON, không lưu PNG (chạy nhanh hơn) |
-| `test` | `--path` | File/thư mục test cụ thể (mặc định `tests/`) |
-| | `-k/--keyword` | Lọc test theo từ khoá (giống `pytest -k`) |
-| | `-x/--stop-on-fail` | Dừng ngay khi có test đầu tiên fail |
-| `inspect-data` | `--name` (bắt buộc) | Tên file CSV trong thư mục dữ liệu |
-| | `--group-by` | Cột để nhóm khi tính trung bình (vd `state`) |
-| `all` | (gộp tham số của `generate-data` + `run-experiments`) | `--skip-tests` để bỏ qua bước test |
-| `dashboard` | `--port` | Cổng HTTP của dashboard (mặc định 8501) |
-| | `--headless` | Không tự mở trình duyệt (vd khi chạy trên server) |
+| `generate-data` | `--seed` | Global random seed (default 42) |
+| | `--only` | Comma-separated datasets: `pci,ode,meta,kuramoto,quantum,reference_tables` |
+| | `--out-dir` | Output folder for the CSVs (default `datasets/generated`) |
+| | `--n-subjects-per-state`, `--n-ode-subjects`, `--n-bootstrap`, `--n-kuramoto-trials`, `--n-quantum-trials` | Size of each dataset |
+| `run-experiments` | `--seed` | Global random seed |
+| | `--only` | Experiments: `bpc,bqi,com,phi,pci,ode,meta,hopfield,spectral,quantum` |
+| | `--fig-dir`, `--res-dir` | Folders for figures / summary.json |
+| | `--no-figures` | Write JSON only, no PNG (faster) |
+| `test` | `--path` | Specific test file/folder (default `tests/`) |
+| | `-k/--keyword` | Filter tests by keyword (as `pytest -k`) |
+| | `-x/--stop-on-fail` | Stop at the first failing test |
+| `inspect-data` | `--name` (required) | CSV file name in the data folder |
+| | `--group-by` | Column to group by when averaging (e.g. `state`) |
+| `all` | (arguments of `generate-data` + `run-experiments`) | `--skip-tests` skips the test step |
+| `dashboard` | `--port` | HTTP port of the dashboard (default 8501) |
+| | `--headless` | Do not open the browser (e.g. on a server) |
 
-### Cách chạy thủ công (không qua `main.py`)
+### Running without `main.py`
 
-Các script gốc vẫn chạy độc lập được nếu muốn:
+The original scripts still run on their own:
 
 ```bash
 python datasets/generate_datasets.py --seed 42 --only pci,ode
@@ -320,53 +338,55 @@ pytest tests/ -v
 
 ## Dashboard (Streamlit)
 
-Giao diện web để chạy toàn bộ pipeline và xem kết quả mà không cần gõ lệnh.
-Dashboard gọi lại đúng CLI `main.py` / `pytest` ở trên, nên kết quả giống hệt khi chạy bằng dòng lệnh.
+A web interface to run the whole pipeline and inspect the results without typing commands.
+The dashboard calls the same `main.py` / `pytest` CLI as above, so the results are identical to the command line.
 
-### Cài đặt
+### Installation
 
-`requirements.txt` đã gồm `streamlit>=1.50` và `plotly`. Nếu môi trường đã có Streamlit cũ hơn
-(vd Anaconda đi kèm 1.45), cần nâng cấp vì dashboard dùng API mới:
+`requirements.txt` already includes `streamlit>=1.50` and `plotly`. If the environment has an older Streamlit
+(e.g. Anaconda ships 1.45), upgrade it, because the dashboard uses the newer API:
 
 ```bash
 pip install -U "streamlit>=1.50" plotly
-pip install pytest-cov        # tuỳ chọn: bật đo coverage ở trang Kiểm thử
+pip install pytest-cov        # optional: enables coverage on the Tests page
 ```
 
-### Khởi động
+### Starting
 
 ```bash
-python main.py dashboard                      # mở http://localhost:8501
-python main.py dashboard --port 8600          # đổi cổng
-python main.py dashboard --headless           # không tự mở trình duyệt
+python main.py dashboard                      # opens http://localhost:8501
+python main.py dashboard --port 8600          # different port
+python main.py dashboard --headless           # do not open the browser
 
-# hoặc gọi Streamlit trực tiếp (chạy trong thư mục dashboard/ để nhận .streamlit/config.toml)
+# or call Streamlit directly (run inside dashboard/ so that .streamlit/config.toml is picked up)
 cd dashboard && streamlit run app.py
 ```
 
-`python main.py dashboard` tự mở trình duyệt. Khi gọi `streamlit run` trực tiếp, `config.toml` đặt
-`headless = true` nên trình duyệt không tự mở — hãy truy cập http://localhost:8501.
+`python main.py dashboard` opens the browser itself. When `streamlit run` is called directly, `config.toml` sets
+`headless = true`, so the browser does not open — go to http://localhost:8501.
 
-Dừng dashboard bằng `Ctrl+C` trong terminal.
+Stop the dashboard with `Ctrl+C` in the terminal.
 
-### Các trang
+### Pages
 
-| Trang | Chức năng |
+The page names in the interface are in Vietnamese; the English meaning is given here.
+
+| Page | Purpose |
 |---|---|
-| **Tổng quan** | Số liệu dự án, sơ đồ kiến trúc, scorecard đối chiếu các khẳng định của bài báo (tính trực tiếp từ `bqi/`), bảng module |
-| **Phòng thí nghiệm** | Chỉnh tham số và chạy trực tiếp từng thuật toán trong 11 module, biểu đồ tương tác |
-| **Datasets** | Sinh lại dữ liệu (= `generate-data`), xem log trực tiếp; biểu đồ, bảng, thống kê và tải về từng file CSV |
-| **Thực nghiệm** | Chạy toàn bộ hoặc một phần thực nghiệm (= `run-experiments`), xem kết quả chính, so sánh PCI với bài báo, thư viện hình, `summary.json` |
-| **Kiểm thử** | Chạy pytest theo file / từ khoá, xem test lỗi kèm chi tiết, test chậm nhất, coverage, lịch sử các lần chạy |
-| **Bài Q1 · Pipeline mô hình** | Giải thích pipeline Q1 so với BQI gốc, trạng thái cổng M0–M2, chạy từng bước `model …`, kết quả 5 gói (nghiệm dừng & Bode, Rothenberg + CRB, bản đồ thiết kế, LQG vs bang-bang tương tác, Sobol) |
+| **Tổng quan** (Overview) | Project figures, architecture diagram, scorecard of the paper's claims (computed directly from `bqi/`), module table |
+| **Phòng thí nghiệm** (Lab) | Tune parameters and run each algorithm of the 11 modules directly, interactive charts |
+| **Datasets** | Regenerate the data (= `generate-data`) with a live log; charts, tables, statistics and download of each CSV |
+| **Thực nghiệm** (Experiments) | Run all or some experiments (= `run-experiments`), main results, PCI compared with the paper, figure gallery, `summary.json` |
+| **Kiểm thử** (Tests) | Run pytest by file / keyword, failing tests with details, slowest tests, coverage, run history |
+| **Bài Q1 · Pipeline mô hình** (Paper 1 · model pipeline) | The paper 1 pipeline compared with the original BQI, status of gates M0–M2, run each `model …` step, results of the 5 packages (steady states & Bode, Rothenberg + CRB, design map, interactive LQG vs bang-bang, Sobol) |
 
-Ghi chú:
+Notes:
 
-- Khi chạy **một phần** thực nghiệm từ dashboard, kết quả mới được gộp vào `outputs/results/summary.json`
-  (CLI `run-experiments --only` thì ghi đè cả file).
-- Lịch sử chạy test được lưu ở `outputs/results/test_history.json` (giữ 200 lần gần nhất).
-- Trên Windows, nếu terminal báo `UnicodeEncodeError` khi in tiếng Việt, đặt biến môi trường
-  `PYTHONIOENCODING=utf-8` trước khi chạy.
+- When **some** experiments are run from the dashboard, the new results are merged into `outputs/results/summary.json`
+  (the CLI `run-experiments --only` overwrites the whole file).
+- The test run history is stored in `outputs/results/test_history.json` (last 200 runs).
+- On Windows, if the terminal raises `UnicodeEncodeError` when printing Vietnamese text, set the environment variable
+  `PYTHONIOENCODING=utf-8` before running.
 
 
 ## Module-by-module summary
