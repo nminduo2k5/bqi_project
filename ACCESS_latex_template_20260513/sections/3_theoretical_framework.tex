@@ -3,50 +3,20 @@
 %% Equation, section, table and algorithm numbers in \cite[...]{BQI} refer to that paper.
 \section{Theoretical Framework}
 \label{sec:theory}
-The theoretical foundation of this study is the Brain as a Query Interface (BQI) model of Vu \cite{BQI}. This section states the parts of BQI on which the analysis rests, with the equation, section, table and algorithm numbers of \cite{BQI}, derives from them the estimable state-space model M1, argues that a test of M1 on the EEG of single sessions is a test of BQI, and lists the predictions that BQI makes for the quantities estimated here.
+This section states the parts of the Brain as a Query Interface (BQI) model \cite{BQI} on which the analysis rests, derives from them the estimable state-space model M1, argues that a test of M1 on single-session EEG is a test of BQI, and lists the predictions of BQI for the estimated quantities.
 
-\subsection{The Query-Interface Thesis}
+\subsection{The BQI Model of Meditation}
 \label{sec:theory-bqi}
-BQI holds that cognition consists of three operations: the brain encodes its state $B$ and context $C$ into a query, the query is resolved against a Supra-Neural Information Space $\mathcal S$, modelled as a separable Hilbert space, and the answer is decoded into the perceptual space \cite[Sec.~3.2]{BQI}. With the query encoder $\Phi_E$, the search operator $\Sigma$ and the perception decoder $\Phi_D$ \cite[eqs.~(10)--(12)]{BQI}, perception is
-\begin{equation}
-  \mathrm{Perception}(t)=\Phi_D\bigl(\Sigma(\Phi_E(B(t),C(t)),\,\mathcal S)\bigr)
-  \label{eq:bqi-perception}
-\end{equation}
-\cite[eq.~(13)]{BQI}, where $\Sigma$ is implemented as scaled dot-product attention, $\Sigma(Q,K,V)=\mathrm{softmax}\bigl(QK^\top/\sqrt{d_k}\bigr)V$ \cite{Vaswani2017}, \cite[Sec.~3.3, eq.~(16)]{BQI}. The brain accesses only the subspace $\mathcal H_{\mathcal B}$ onto which the projection $P_{\mathcal B}$ maps, and the information lost is
-\begin{equation}
-  \begin{split}
-  I_{\mathrm{lost}}&\triangleq\|\psi_{\mathrm{world}}\|^2-\|P_{\mathcal B}\psi_{\mathrm{world}}\|^2\\
-  &=\|(I-P_{\mathcal B})\psi_{\mathrm{world}}\|^2\ge 0
-  \end{split}
-  \label{eq:bqi-loss}
-\end{equation}
-\cite[eq.~(14)]{BQI}. Meditation is cast as an expansion of the accessible subspace: if it raises the rank of $P_{\mathcal B}$, $I_{\mathrm{lost}}$ decreases monotonically \cite[Corollary~3.1, eq.~(15)]{BQI}. Within the brain, beliefs are updated by Bayesian predictive coding \cite{RaoBallard1999,Friston2010}: for observations $o$ and latent causes $s$, the brain maintains an approximate posterior $q(s;\mu)$ and minimises the variational free energy
-\begin{equation}
-  \begin{split}
-  \mathcal F(\mu)&\triangleq\KL\bigl[q(s;\mu)\,\|\,p(s\mid o)\bigr]-\ln p(o)\\
-  &=\KL\bigl[q\,\|\,p(s)\bigr]-\mathbb E_q\bigl[\ln p(o\mid s)\bigr],
-  \end{split}
-  \label{eq:bqi-free-energy}
-\end{equation}
-that is, complexity minus accuracy \cite{Friston2010}, \cite[Sec.~3.1, Definition~3.1, eq.~(3)]{BQI}, by the gradient descent $\dot\mu^{(l)}=-\nabla_{\mu^{(l)}}\mathcal F$ at each level $l$ of the hierarchy \cite[eq.~(7)]{BQI}. In BQI terms, the suppression of the DMN during meditation is the empirical signature of an expanded $P_{\mathcal B}$, and the resulting gain in integration and in the quality of conscious experience is what the meditation model of BQI quantifies \cite[Sec.~6.3, 7 and 11.1]{BQI}.
+BQI holds that the brain encodes its state and context into a query that is resolved, by an attention operator \cite{Vaswani2017}, against a Supra-Neural Information Space, and that it accesses only the subspace onto which a projection $P_{\mathcal B}$ maps; meditation expands this subspace and so reduces the information lost \cite[Sec.~3.2--3.3, eqs.~(13)--(15)]{BQI}. Within the brain, beliefs are updated by predictive coding \cite{RaoBallard1999,Friston2010}, a gradient descent on the variational free energy $\mathcal F$ \cite[eqs.~(3) and~(7)]{BQI}, and the suppression of the default mode network (DMN) is the empirical signature of an expanded $P_{\mathcal B}$ \cite[Sec.~6.3, 7 and 11.1]{BQI}.
 
-\subsection{Integration and Its Empirical Proxy}
-\label{sec:theory-phi}
-Following integrated information theory \cite{Tononi2004,Oizumi2014,Tononi2016}, BQI defines the system-level integrated information of a system $X$ of $n$ binary elements as
-\begin{equation}
-  \Phi(X)=\Phi(\mathcal C(X))=\sum_{\substack{M\subseteq X\\ \phi(M)>0}}\phi(M)\cdot\mathbf 1_{M\in\text{MIP-complex}},
-  \label{eq:bqi-phi}
-\end{equation}
-where $\phi(M)$ is the intrinsic integrated information of a mechanism $M$, the minimum over its partitions \cite[eq.~(47)]{BQI}, and the sum is computed over the maximum irreducibility complex (MIP-complex) \cite[Sec.~6.1, eq.~(48)]{BQI}. Because computing $\Phi$ exactly requires evaluating $2^n-2$ partitions, so that exact computation is $\mathcal O(2^n)$ and the optimisation NP-hard \cite[Proposition~6.1]{BQI}, BQI adopts the perturbational complexity index \cite{Casali2013} as its empirical proxy,
+\emph{Integration.} Following integrated information theory \cite{Tononi2004,Oizumi2014,Tononi2016}, BQI measures integration by $\Phi$ \cite[eqs.~(47)--(48)]{BQI}. Because its exact computation is $\mathcal O(2^n)$ \cite[Proposition~6.1]{BQI}, BQI adopts the perturbational complexity index \cite{Casali2013} as its proxy,
 \begin{equation}
   \PCI=\frac{K(s)}{L(s)},\qquad K(s)\approx\LZC(s)=\frac{|C(s)|\,\log_2|s|}{|s|},
   \label{eq:bqi-pci}
 \end{equation}
-where $s$ is the binary source matrix of the TMS-evoked EEG, $|s|=n_{\mathrm{channels}}\times n_{\mathrm{timepoints}}$, $C(s)$ is the Lempel--Ziv dictionary and $\LZC$ the Lempel--Ziv complexity \cite{LempelZiv1976}, \cite[Sec.~6.3, eq.~(49)]{BQI}. BQI reports a higher index in expert meditators than in alert wakefulness (0.623 against 0.567) and reads the combination of a higher index with a lower DMN activity as the signature of an expanded $P_{\mathcal B}$ \cite[Table~4 and Remark~6.1]{BQI}; it also notes that the index captures complexity rather than strict integration \cite[Sec.~11.3]{BQI}.
+where $s$ is the binary source matrix of the TMS-evoked EEG, $C(s)$ its Lempel--Ziv dictionary and $\LZC$ the Lempel--Ziv complexity \cite{LempelZiv1976}, \cite[eq.~(49)]{BQI}. A higher index with a lower DMN activity is read as an expanded $P_{\mathcal B}$ \cite[Remark~6.1]{BQI}, although the index captures complexity rather than strict integration \cite[Sec.~11.3]{BQI}.
 
-\subsection{DMN Dynamics in Meditation}
-\label{sec:theory-dmn}
-BQI models the activity of the DMN, whose core hubs are mPFC, PCC, IPL and MTL \cite{Raichle2001,Buckner2008}, as a decay with a state-dependent suppression rate plus a Gaussian-process fluctuation,
+\emph{DMN dynamics.} BQI models DMN activity \cite{Raichle2001,Buckner2008} as a decay with a state-dependent suppression rate plus a Gaussian-process fluctuation,
 \begin{equation}
   \begin{gathered}
   \ADMN(t)=A_0\,e^{-\lambda(t)\,t}+\xi(t),\\
@@ -54,70 +24,35 @@ BQI models the activity of the DMN, whose core hubs are mPFC, PCC, IPL and MTL \
   \end{gathered}
   \label{eq:bqi-dmn}
 \end{equation}
-where $\lambda(t)=\lambda_0+\Delta\lambda\cdot\mathbf 1_{[\text{task/meditation}]}$ is the state-dependent suppression rate and $k(t,t')$ is a Mat\'ern covariance kernel \cite{Rasmussen2006}, \cite[Sec.~7.1, eq.~(51)]{BQI}: meditation raises the suppression rate. The stochastic version of the BQI belief dynamics~\cite[eq.~(7)]{BQI} is the overdamped Langevin equation \cite{Risken1996,Pavliotis2014}
+with $\lambda(t)=\lambda_0+\Delta\lambda\cdot\mathbf 1_{[\text{task/meditation}]}$ and a Mat\'ern kernel $k$ \cite{Rasmussen2006}, \cite[eq.~(51)]{BQI}: meditation raises the suppression rate. The stochastic belief dynamics of BQI is the overdamped Langevin equation \cite{Risken1996,Pavliotis2014}
 \begin{equation}
   \dd\mu_t=-\nabla_\mu\mathcal F(\mu_t)\,\dd t+\sqrt{2\beta_{\mathrm n}^{-1}}\,\dd W_t
   \label{eq:bqi-langevin}
 \end{equation}
-\cite[Sec.~12.2.1, eq.~(83)]{BQI}, where $W_t$ is a standard Wiener process and BQI writes the inverse temperature (neural noise level) as $\beta>0$; we write $\beta_{\mathrm n}$ to avoid a clash with the gain $\beta$ below. Its stationary density is the Gibbs (Boltzmann) measure $\rho^*(\mu)=Z^{-1}\exp(-\beta_{\mathrm n}\mathcal F(\mu))$ with partition function $Z=\int\exp(-\beta_{\mathrm n}\mathcal F(\mu))\dd\mu$ \cite[eq.~(85)]{BQI}; BQI interprets meditation as a reduction of the neural noise $\beta_{\mathrm n}^{-1}$ through the suppression of spontaneous DMN fluctuations \cite[Corollary~12.1]{BQI}. For a quadratic potential $\mathcal F(\mu)=\tfrac12\lambda\mu^2$ the dynamics~\eqref{eq:bqi-langevin} is an Ornstein--Uhlenbeck process \cite{UhlenbeckOrnstein1930,Pavliotis2014}, the case that BQI uses for the mean first-passage time to insight \cite[Sec.~12.2.2, eqs.~(86)--(87)]{BQI}.
+\cite[eq.~(83)]{BQI}, with $W_t$ a Wiener process and inverse temperature $\beta_{\mathrm n}$ (written $\beta$ in BQI). Its stationary density is the Gibbs measure $\rho^*(\mu)\propto\exp(-\beta_{\mathrm n}\mathcal F(\mu))$ \cite[eq.~(85)]{BQI}; meditation lowers the neural noise $\beta_{\mathrm n}^{-1}$ \cite[Corollary~12.1]{BQI}, and a quadratic $\mathcal F$ gives an Ornstein--Uhlenbeck process \cite{UhlenbeckOrnstein1930,Pavliotis2014}.
 
-\subsection{The DMN--Integration--QoC System}
-\label{sec:theory-ode}
-The meditation model of BQI couples the DMN level, the integration $\Phi$ and the quality of consciousness (QoC) through the ODE system
+\emph{The DMN--integration--QoC system.} BQI couples the DMN level, $\Phi$ and the quality of consciousness (QoC) by
 \begin{align}
   \frac{\dd\ADMN}{\dd t}&=-\kinh\,\ADMN(t)+\kspont\,\xi(t), \label{eq:bqi-ode-a}\\
   \frac{\dd\Phi}{\dd t}&=\kint\Bigl(1-\frac{\ADMN(t)}{\Amax}\Bigr)-\kd\,\Phi(t), \label{eq:bqi-ode-phi}\\
   \frac{\dd\,\QoC}{\dd t}&=\alpha\frac{\dd\Phi}{\dd t}-\beta\frac{\dd\ADMN}{\dd t}-\gamma\,\QoC(t) \label{eq:bqi-ode-q}
 \end{align}
-\cite[Sec.~7.2, eqs.~(52)--(54)]{BQI}. Setting $\dot A_{\mathrm{DMN}}=\dot\Phi=\dot{\QoC}=0$, BQI gives the steady states
-\begin{align}
-  A^*_{\mathrm{DMN}}&=\frac{\kspont}{\kinh}\sqrt{2\pi\sigma_\xi^2}, \label{eq:bqi-ss-a}\\
-  \Phi^*&=\frac{\kint}{\kd}\Bigl(1-\frac{A^*_{\mathrm{DMN}}}{\Amax}\Bigr), \label{eq:bqi-ss-phi}\\
-  \QoC^*&=\frac1\gamma\Bigl(\alpha\kint\,\frac{\Amax-A^*_{\mathrm{DMN}}}{\Amax\,\kd}\notag\\
-  &\qquad\quad+\beta\,\frac{\kspont}{\kinh}\sqrt{2\pi\sigma_\xi^2}\Bigr) \label{eq:bqi-ss-q}
-\end{align}
-\cite[eqs.~(55)--(57)]{BQI}, with $\sigma_\xi$ the scale of the fluctuation $\xi$. The parameters of the system were estimated by least squares from meta-analytic data ($N=3{,}241$) \cite[Table~5]{BQI}: $\kinh=0.043~\mathrm{min^{-1}}$ (95\,\% CI 0.038--0.048), $\kspont=0.027$, $\kint=0.081~\mathrm{min^{-1}}$, $\kd=0.034~\mathrm{min^{-1}}$, $\alpha=2.34\pm0.18$, $\beta=1.87\pm0.21$ and $\gamma=0.19\pm0.03$, with $R^2=0.83$. The same data give the correlations
-\begin{equation}
-  \begin{gathered}
-  r(\ADMN,\QoC)=-0.89,\quad r(\PCI,\QoC)=+0.84,\\
-  r(\ADMN,\PCI)=-0.78,\quad\text{all } p<0.001,
-  \end{gathered}
-  \label{eq:bqi-corr}
-\end{equation}
-\cite[Sec.~7.3, eq.~(58)]{BQI} and the regression
-\begin{equation}
-  \widehat{\QoC}=2.34\,\PCI-0.038\,\ADMN+3.12,\quad R^2=0.71
-  \label{eq:bqi-reg}
-\end{equation}
-\cite[eq.~(59)]{BQI}. BQI's meta-analysis of 16 studies finds a pooled reduction of the DMN BOLD signal during meditation of 39.4\,\% (95\,\% CI 35.2--43.6\,\%, $d=1.70$, $I^2=31\,\%$) \cite[Sec.~7.4, Table~6]{BQI}, and its cross-sectional data show the DMN signal falling and the QoC and the complexity index rising monotonically with years of practice \cite[Table~7]{BQI}, with expert meditators at a 62\,\% lower DMN signal, a 105\,\% higher QoC and a 12.5\,\% higher index than controls \cite[Sec.~7.5]{BQI}. BQI notes that the parameters of Table~5 come from pooled cross-sectional data rather than from a longitudinal design \cite[Sec.~11.3]{BQI}.
-
-\subsection{Closed-Loop Control and the Read-Out of QoC}
-\label{sec:theory-com}
-BQI turns the model into a closed-loop brain--computer interface, the Consciousness Optimisation Model (COM). In its Algorithm~2, a closed-loop BCI gain sets the stimulation from the QoC error, $u_{\mathrm{stim}}=K\bigl(\QoC_{\mathrm{target}}-\QoC(t)\bigr)$ (line~5), the DMN is suppressed by a free-energy gradient step, $\ADMN(t)=\ADMN(t-1)\bigl(1-\eta_{\mathrm{DMN}}\nabla_{\mathrm{att}}\mathcal F\bigr)$ (line~6), integration is approximated from the belief state and the DMN level, $\Phi(t)=\text{IIT-approx}(\mu,\ADMN(t))$ (lines~13 and~20), and QoC is read out algebraically as
+\cite[Sec.~7.2, eqs.~(52)--(54)]{BQI}, with steady states \cite[eqs.~(55)--(57)]{BQI} and parameters fitted by least squares to pooled cross-sectional meta-analytic data ($N=3{,}241$, $R^2=0.83$; Table~\ref{tab:bqimap}) \cite[Table~5 and Sec.~11.3]{BQI}. The same data give $r(\ADMN,\QoC)=-0.89$ and $r(\PCI,\QoC)=+0.84$ and a regression of QoC on the index and the DMN \cite[eqs.~(58)--(59)]{BQI}, and the DMN signal falls with years of practice \cite[Table~7]{BQI}. In its closed-loop controller, solved by Pontryagin's maximum principle \cite{Pontryagin1962}, \cite[Secs.~9.4 and~10.1]{BQI}, BQI reads QoC out algebraically,
 \begin{equation}
   \QoC(t)=\alpha\,\Phi(t)-\beta\,\ADMN(t)+\gamma_0
   \label{eq:bqi-readout}
 \end{equation}
-\cite[Sec.~9.3, Alg.~2, line~21]{BQI}. The COM objective is $\max_{\{u_t\}}\QoC(T)=\max_{\{u_t\}}\alpha\Phi(T)-\beta\ADMN(T)$, subject to the DMN and integration dynamics \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-phi}, the stimulation bound $\|u_t\|\le\epsilon$ and $\ADMN(t),\Phi(t)\ge0$ \cite[Sec.~9.4, eqs.~(69)--(73)]{BQI}. The BQI--BCI control problem maximises the discounted QoC over a session, $\max_{\pi\in\Pi}\mathbb E_\pi\bigl[\int_0^T e^{-\rho t}\QoC(t)\dd t\bigr]$, and its solution by Pontryagin's maximum principle \cite{Pontryagin1962} is the bang-bang stimulation $u^*(t)=\epsilon\,\mathrm{sign}(\lambda_A(t))$, with $\lambda_A$ the co-state of $\ADMN$ \cite[Sec.~10.1, eqs.~(74)--(75)]{BQI}. BQI also models depression as a lowered $\kinh$ with a strongly raised $\ADMN$, and lists mindfulness and CBT as the interventions that raise $\kinh$ \cite[Table~10]{BQI}.
-
-\subsection{Fisher Information in BQI}
-\label{sec:theory-fisher}
-BQI equips the manifold of belief distributions with the Fisher information metric \cite{Rao1945,Amari1998}
-\begin{equation}
-  g_{ij}(\theta)=\mathbb E_{p(\cdot;\theta)}\Bigl[\frac{\partial\ln p(x;\theta)}{\partial\theta^i}\,\frac{\partial\ln p(x;\theta)}{\partial\theta^j}\Bigr]
-  \label{eq:bqi-fisher}
-\end{equation}
-where $\theta\in\mathbb R^d$ parameterises the belief state $q(s;\theta)$, and derives the natural-gradient belief update $\dot\theta=-G(\theta)^{-1}\nabla_\theta\mathcal F(\theta)$, with $G(\theta)=[g_{ij}(\theta)]$ the Fisher information matrix \cite[Sec.~12.1, eqs.~(79)--(80)]{BQI}. The expected Fisher information on which the design analysis and the Cram\'er--Rao bounds of this study rest is the same quantity, evaluated for the parameters of the meditation model rather than for a belief state.
+\cite[Sec.~9.3, Alg.~2, line~21]{BQI}. Finally, BQI equips belief distributions with the Fisher information metric \cite{Rao1945,Amari1998}, \cite[eqs.~(79)--(80)]{BQI}; the design analysis and Cram\'er--Rao bounds of this study use the same quantity for the parameters of the meditation model.
 
 \subsection{From the BQI System to the Estimable Model M1}
 \label{sec:theory-m1}
-Three steps turn \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-q} into a model that can be fitted to EEG and self-reports \cite{companion}. First, the spontaneous drive $\kspont\xi(t)$ of \eqref{eq:bqi-ode-a} is split into a constant baseline and a white fluctuation, $\kspont\xi(t)=\kinh A_0+\sA\dot W_A(t)$, which is the Langevin dynamics~\eqref{eq:bqi-langevin} with the quadratic potential $\mathcal F(A)=\tfrac12\kinh(A-A_0)^2$ and $\beta_{\mathrm n}^{-1}=\sA^2/2$; the DMN becomes an Ornstein--Uhlenbeck process whose stationary law is the Gibbs measure $\mathcal N(A_0,\sA^2/(2\kinh))$ of \cite[eq.~(85)]{BQI}. Second, \eqref{eq:bqi-ode-phi} is kept and given its own fluctuation $\sPhi\,\dd W_\Phi$. Third, the differential QoC equation \eqref{eq:bqi-ode-q} is replaced by the algebraic read-out~\eqref{eq:bqi-readout} that BQI uses in COM: integrated over time, \eqref{eq:bqi-ode-q} makes QoC a high-pass filter of $\alpha\Phi-\beta\ADMN$, so that its steady state is zero for every parameter value and the steady state~\eqref{eq:bqi-ss-q} \cite[eq.~(57)]{BQI} is not a stationary point of the system \cite{companion}. The resulting model M1 is
+Three steps turn \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-q} into a model that can be fitted to EEG and self-reports \cite{companion}. First, the drive $\kspont\xi(t)$ is split into a baseline and a white fluctuation, $\kspont\xi(t)=\kinh A_0+\sA\dot W_A(t)$: this is \eqref{eq:bqi-langevin} with $\mathcal F(A)=\tfrac12\kinh(A-A_0)^2$ and $\beta_{\mathrm n}^{-1}=\sA^2/2$, an Ornstein--Uhlenbeck process with Gibbs stationary law $\mathcal N(A_0,\sA^2/(2\kinh))$ \cite[eq.~(85)]{BQI}. Second, \eqref{eq:bqi-ode-phi} is kept with a fluctuation $\sPhi\,\dd W_\Phi$. Third, \eqref{eq:bqi-ode-q} is replaced by the read-out~\eqref{eq:bqi-readout}: integrated over time, \eqref{eq:bqi-ode-q} makes QoC a high-pass filter of $\alpha\Phi-\beta\ADMN$ whose steady state is zero for every parameter value, so \cite[eq.~(57)]{BQI} is not a stationary point \cite{companion}. M1 is
 \begin{align}
   \dd A&=-\kinh(A-A_0)\,\dd t+\sA\,\dd W_A, \label{eq:m1-a}\\
   \dd\Phi&=\Bigl[\kint\Bigl(1-\frac{A}{\Amax}\Bigr)-\kd\Phi\Bigr]\dd t+\sPhi\,\dd W_\Phi, \label{eq:m1-phi}\\
   \QoC&=\alpha\Phi-\beta A+\gamma_0, \label{eq:m1-q}
 \end{align}
-with stationary means $A^*=A_0$, $\Phi^*=(\kint/\kd)(1-A_0/\Amax)$ and $\QoC^*=\alpha\Phi^*-\beta A_0+\gamma_0$, which is non-zero for generic parameters. Writing $\tilde A=A-A^*$ and $\tilde\Phi=\Phi-\Phi^*$ gives the deviation form
+with stationary means $A^*=A_0$, $\Phi^*=(\kint/\kd)(1-A_0/\Amax)$ and $\QoC^*=\alpha\Phi^*-\beta A_0+\gamma_0$. With $\tilde\xv=(A-A^*,\Phi-\Phi^*)^\top$,
 \begin{equation}
   \begin{gathered}
   \dd\tilde\xv=M\tilde\xv\,\dd t+G\,\dd\mathbf W,\\
@@ -126,10 +61,10 @@ with stationary means $A^*=A_0$, $\Phi^*=(\kint/\kd)(1-A_0/\Amax)$ and $\QoC^*=\
   \end{gathered}
   \label{eq:m1}
 \end{equation}
-with $\tilde\xv=(\tilde A,\tilde\Phi)^\top$, a two-dimensional Wiener process $\mathbf W$ and the coupling $\kappa=\kint/\Amax$, and the read-out $\QoC-\QoC^*=\alpha\tilde\Phi-\beta\tilde A$. Table~\ref{tab:bqimap} maps the parameters of BQI onto those of M1 and states which of them can be estimated from EEG proxies and self-reports that are centred within session (Section~\ref{sec:prep}): the levels $A_0$, $\Phi^*$ and $\gamma_0$ and the ceiling $\Amax$ are not, $\kspont$ survives only through the noise intensity $\sA$, and the decay $\gamma$ disappears with \eqref{eq:bqi-ode-q}. The rates $\kinh$ and $\kd$ are scale-free and can be compared with BQI directly; $\kappa$, $\alpha$ and $\beta$ depend on the units of the proxies and the ratings, so only their signs can.
+with $\kappa=\kint/\Amax$, a two-dimensional Wiener process $\mathbf W$ and the read-out $\QoC-\QoC^*=\alpha\tilde\Phi-\beta\tilde A$. Table~\ref{tab:bqimap} maps the BQI parameters onto M1. With proxies and ratings centred within session (Section~\ref{sec:prep}), the levels $A_0$, $\Phi^*$, $\gamma_0$ and $\Amax$ are not estimable, $\kspont$ survives only through $\sA$, and $\gamma$ disappears with \eqref{eq:bqi-ode-q}.
 
 \begin{table*}[t]
-\caption{\textbf{From the parameters of BQI to the parameters of M1.} BQI values: least-squares fit to meta-analytic data \cite[Table~5]{BQI}. The last column states whether the M1 parameter is estimated here from EEG proxies and self-reports centred within session, and what can be compared with BQI.}
+\caption{\textbf{From the parameters of BQI to those of M1.} BQI values: least-squares fit to meta-analytic data \cite[Table~5]{BQI}. Last column: whether the parameter is estimated here from within-session-centred EEG proxies and self-reports, and what is comparable with BQI.}
 \label{tab:bqimap}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -152,20 +87,14 @@ $\Amax$ & DMN ceiling & (53) & -- & fixes the unit of $A$ & no \\
 
 \subsection{Why a Session-Level EEG Test Is a Test of BQI}
 \label{sec:theory-test}
-Three properties of BQI make the experience-sampling EEG of single sessions a legitimate place to test it rather than an arbitrary one.
+Three properties of BQI make single-session experience-sampling EEG a legitimate place to test it. First, BQI is a dynamical claim: \eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-q} describe minute-to-minute change within a practice, with rates in $\mathrm{min^{-1}}$, and its controller acts within a session \cite[Alg.~2 and eqs.~(69)--(75)]{BQI}; yet its parameters come from pooled cross-sectional data, a limitation BQI itself lists \cite[Sec.~11.3]{BQI}, and its first item of future work is a longitudinal study with simultaneous EEG, fMRI and the complexity index \cite[Sec.~14]{BQI}. Second, BQI observes its quantities through EEG: the proxy of $\Phi$ is the Lempel--Ziv complexity of the EEG~\eqref{eq:bqi-pci}, the inverse temperature $\beta_{\mathrm n}=1/\sigma_\xi^2$ is listed as estimated from EEG \cite[Table~15]{BQI}, a change in an EEG band ratio is read as a change in neural noise \cite[Corollary~12.1]{BQI}, and the signatures of expert meditation are EEG band powers \cite[App.~B.2]{BQI}. Our proxies, the Lempel--Ziv complexity and posterior band power, follow this operationalisation, except that the complexity is computed on spontaneous rather than evoked EEG (Section~\ref{sec:prep}). Third, M1 departs from BQI only where BQI is internally inconsistent: its DMN equation is \eqref{eq:bqi-langevin} with a quadratic potential, so that $\beta_{\mathrm n}=2/\sA^2$ and the stationary law is the Gibbs measure of \cite[eq.~(85)]{BQI}; its integration equation is \eqref{eq:bqi-ode-phi} with a fluctuation; its read-out is that of the BQI controller~\eqref{eq:bqi-readout}; the only equation dropped, \eqref{eq:bqi-ode-q}, has no non-zero stationary level. A failure of M1 on the quantities it shares with BQI therefore bears on BQI itself.
 
-First, BQI is a dynamical claim. Its equations~\eqref{eq:bqi-ode-a}--\eqref{eq:bqi-ode-q} state how DMN activity, integration and QoC change from minute to minute within a practice, with rates in $\mathrm{min^{-1}}$, and its controller acts on that time course within a session \cite[Alg.~2 and eqs.~(69)--(75)]{BQI}. Its parameters, however, were fitted to pooled cross-sectional data, which BQI lists among its own limitations \cite[Sec.~11.3]{BQI}, and the first item of its programme of future work is a longitudinal study with simultaneous EEG, fMRI and the complexity index \cite[Sec.~14]{BQI}. Estimating the rates from the time series of single sessions is the kind of test the framework itself calls for.
-
-Second, BQI names EEG as a channel through which its quantities are observed. The empirical proxy of $\Phi$ is the Lempel--Ziv complexity of the EEG~\eqref{eq:bqi-pci}; the inverse temperature of the Langevin dynamics, $\beta_{\mathrm n}=1/\sigma_\xi^2$, is listed as estimated from EEG \cite[Table~15]{BQI}, and a change in an EEG band ratio is read as a change in neural noise \cite[Corollary~12.1]{BQI}; the spectral signatures of expert meditation are EEG band powers \cite[App.~B.2]{BQI}. The proxies used here, the Lempel--Ziv complexity of the EEG and posterior band power, follow this operationalisation, with the difference that the complexity is computed on spontaneous rather than stimulation-evoked EEG (Section~\ref{sec:prep}).
-
-Third, M1 departs from BQI only where BQI is internally inconsistent. Its DMN equation is the Langevin dynamics~\eqref{eq:bqi-langevin} of BQI with a quadratic potential, so that the inverse temperature of Table~15 of \cite{BQI} becomes $\beta_{\mathrm n}=2/\sA^2$ and the stationary law is the Gibbs measure of \cite[eq.~(85)]{BQI}; its integration equation is~\eqref{eq:bqi-ode-phi} with a fluctuation; its read-out is the one BQI uses in its own controller~\eqref{eq:bqi-readout}. The only equation dropped,~\eqref{eq:bqi-ode-q}, has no non-zero stationary level. A failure of M1 on the quantities it shares with BQI therefore bears on BQI, not on a substitute for it.
-
-Two identities make the comparison exact. The first links the two DMN equations of BQI. Within a session spent in one state, $\lambda(t)$ in~\eqref{eq:bqi-dmn} is constant, and the deterministic part of~\eqref{eq:bqi-ode-a}, $\dd\ADMN/\dd t=-\kinh\ADMN$, has the solution $A_0e^{-\kinh t}$ of~\eqref{eq:bqi-dmn}. The inhibition rate $\kinh$ of \cite[eq.~(52)]{BQI} is therefore the state-dependent suppression rate $\lambda$ of \cite[eq.~(51)]{BQI}:
+Two identities make the comparison exact. First, within a session spent in one state, $\lambda(t)$ in~\eqref{eq:bqi-dmn} is constant, and the deterministic part of~\eqref{eq:bqi-ode-a} has the solution $A_0e^{-\kinh t}$ of~\eqref{eq:bqi-dmn}; the inhibition rate of \cite[eq.~(52)]{BQI} is therefore the suppression rate of \cite[eq.~(51)]{BQI}:
 \begin{equation}
   \kinh=\begin{cases}\lambda_0+\Delta\lambda&\text{during meditation,}\\ \lambda_0&\text{at rest.}\end{cases}
   \label{eq:kinh-lambda}
 \end{equation}
-The second concerns units. EEG proxies have no natural scale: if $y_A=c_A\tilde A$ and $y_\Phi=c_\Phi\tilde\Phi$ with $c_A,c_\Phi>0$, the rescaled states obey M1 again with
+Second, EEG proxies have no natural scale: if $y_A=c_A\tilde A$ and $y_\Phi=c_\Phi\tilde\Phi$ with $c_A,c_\Phi>0$, the rescaled states obey M1 again with
 \begin{equation}
   \begin{gathered}
   (\kinh,\kd)\mapsto(\kinh,\kd),\qquad \kappa\mapsto\frac{c_\Phi}{c_A}\,\kappa,\\
@@ -173,16 +102,16 @@ The second concerns units. EEG proxies have no natural scale: if $y_A=c_A\tilde 
   \end{gathered}
   \label{eq:scale-invariance}
 \end{equation}
-The rate constants can thus be compared with BQI in absolute terms, and the coupling and the gains in sign only, provided each proxy increases with its state variable. A proxy that fell with its state would reverse the corresponding sign; this is why the proxies were fixed in the preregistrations before any EEG--rating relation was computed, rather than chosen or oriented after the fit.
+The rates are thus comparable with BQI in absolute terms, and the coupling and gains in sign only, provided each proxy increases with its state variable; a falling proxy would reverse the sign, which is why the proxies were fixed in the preregistrations before any EEG--rating relation was computed.
 
 \subsection{Theoretical Predictions}
 \label{sec:theory-pred}
-BQI makes five predictions for the quantities of M1, which the hypotheses of Section~\ref{sec:hyp} and the comparison of Section~\ref{sec:res-bqi} test:
+BQI makes five predictions for M1, tested by the hypotheses of Section~\ref{sec:hyp} and the comparison of Section~\ref{sec:res-bqi}:
 \begin{enumerate}
-  \item[T1] \emph{DMN time scale.} The DMN relaxes slowly, with a time constant $1/\kinh$ of about 23~min \cite[Table~5]{BQI}; by~\eqref{eq:scale-invariance} this number does not depend on the unit of the proxy.
-  \item[T2] \emph{Coupling.} DMN disengagement feeds integration, $\kappa=\kint/\Amax>0$ \cite[eq.~(53)]{BQI}, consistent with the negative correlation between DMN activity and the complexity index \cite[eq.~(58) and Remark~6.1]{BQI}.
-  \item[T3] \emph{Integration raises QoC}, $\alpha>0$ \cite[Table~5]{BQI}, consistent with $r(\PCI,\QoC)=+0.84$ and the positive coefficient of the index in \eqref{eq:bqi-reg} \cite[eqs.~(58)--(59)]{BQI} (hypothesis H3).
-  \item[T4] \emph{DMN activity lowers QoC}, $\beta>0$ in the read-out \eqref{eq:bqi-readout} \cite[Table~5]{BQI}, consistent with $r(\ADMN,\QoC)=-0.89$ and the negative coefficient of the DMN in \eqref{eq:bqi-reg} \cite[eqs.~(58)--(59)]{BQI} (hypothesis H4).
-  \item[T5] \emph{Experience raises the inhibition rate}, $\kinh$ higher in experienced meditators than in novices, since by~\eqref{eq:kinh-lambda} meditation adds $\Delta\lambda$ to the suppression rate \cite[eq.~(51)]{BQI}, the DMN signal falls with years of practice \cite[Table~7 and Sec.~7.5]{BQI}, and BQI prescribes mindfulness to raise $\kinh$ in depression \cite[Table~10]{BQI} (hypothesis H5).
+  \item[T1] \emph{DMN time scale.} $1/\kinh$ is about 23~min \cite[Table~5]{BQI}, independent of the proxy unit by~\eqref{eq:scale-invariance}.
+  \item[T2] \emph{Coupling.} DMN disengagement feeds integration, $\kappa=\kint/\Amax>0$ \cite[eq.~(53)]{BQI}, consistent with the negative DMN--index correlation \cite[eq.~(58) and Remark~6.1]{BQI}.
+  \item[T3] \emph{Integration raises QoC}, $\alpha>0$ \cite[Table~5]{BQI}, consistent with $r(\PCI,\QoC)=+0.84$ and the positive regression coefficient of the index \cite[eqs.~(58)--(59)]{BQI} (H3).
+  \item[T4] \emph{DMN activity lowers QoC}, $\beta>0$ in \eqref{eq:bqi-readout} \cite[Table~5]{BQI}, consistent with $r(\ADMN,\QoC)=-0.89$ and the negative regression coefficient of the DMN \cite[eqs.~(58)--(59)]{BQI} (H4).
+  \item[T5] \emph{Experience raises the inhibition rate}: $\kinh$ is higher in experienced meditators than in novices, since by~\eqref{eq:kinh-lambda} meditation adds $\Delta\lambda$ \cite[eq.~(51)]{BQI}, the DMN signal falls with years of practice \cite[Table~7 and Sec.~7.5]{BQI}, and BQI prescribes mindfulness to raise $\kinh$ in depression \cite[Table~10]{BQI} (H5).
 \end{enumerate}
-T2 and T3 together express what BQI calls a strong prediction of the framework: expanding $P_{\mathcal B}$ through DMN suppression raises integration without requiring more neural activity \cite[Remark~6.1]{BQI}. The identity~\eqref{eq:kinh-lambda} also implies that a resting recording estimates $\lambda_0$ and should give a longer DMN time constant than a meditation recording of the same people. This consequence was not among the locked predictions, and three datasets recorded in different laboratories cannot test it (Section~\ref{sec:res-bqi}).
+T2 and T3 together express what BQI calls a strong prediction: DMN suppression raises integration without more neural activity \cite[Remark~6.1]{BQI}. By~\eqref{eq:kinh-lambda}, a resting recording estimates $\lambda_0$ and should give a longer DMN time constant than a meditation recording of the same people; this was not a locked prediction, and three datasets from different laboratories cannot test it (Section~\ref{sec:res-bqi}).

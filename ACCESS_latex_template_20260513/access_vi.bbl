@@ -221,11 +221,6 @@ Y.~Weinstein, ``Mind-wandering, how do {I} measure thee with probes? {L}et me
   count the ways,'' \emph{Behav. Res. Methods}, vol.~50, no.~2, pp. 642--661,
   2018, {doi}: 10.3758/s13428-017-0891-9.
 
-\bibitem{OSC2015}
-{Open Science Collaboration}, ``Estimating the reproducibility of psychological
-  science,'' \emph{Science}, vol. 349, no. 6251, 2015, art. no. aac4716, {doi}:
-  10.1126/science.aac4716.
-
 \bibitem{Vaswani2017}
 A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez,
   {\L}.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' in
@@ -321,17 +316,17 @@ L.~Pion-Tonachini, K.~Kreutz-Delgado, and S.~Makeig, ``{ICLabel}: An automated
   website,'' \emph{NeuroImage}, vol. 198, pp. 181--197, 2019, {doi}:
   10.1016/j.neuroimage.2019.05.026.
 
-\bibitem{Lee1999}
-T.-W. Lee, M.~Girolami, and T.~J. Sejnowski, ``Independent component analysis
-  using an extended infomax algorithm for mixed subgaussian and supergaussian
-  sources,'' \emph{Neural Comput.}, vol.~11, no.~2, pp. 417--441, 1999, {doi}:
-  10.1162/089976699300016719.
-
 \bibitem{Ablin2018}
 P.~Ablin, J.-F. Cardoso, and A.~Gramfort, ``Faster independent component
   analysis by preconditioning with {H}essian approximations,'' \emph{IEEE
   Trans. Signal Process.}, vol.~66, no.~15, pp. 4040--4049, 2018, {doi}:
   10.1109/TSP.2018.2844203.
+
+\bibitem{Lee1999}
+T.-W. Lee, M.~Girolami, and T.~J. Sejnowski, ``Independent component analysis
+  using an extended infomax algorithm for mixed subgaussian and supergaussian
+  sources,'' \emph{Neural Comput.}, vol.~11, no.~2, pp. 417--441, 1999, {doi}:
+  10.1162/089976699300016719.
 
 \bibitem{Welch1967}
 P.~D. Welch, ``The use of fast {F}ourier transform for the estimation of power
